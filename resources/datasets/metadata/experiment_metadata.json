@@ -1,0 +1,576 @@
+{
+  "experiment": "walk_forward_ablation",
+  "created_at": "2026-03-29T21:31:21.048557",
+  "start": "2020-01-01",
+  "end": "2025-03-28",
+  "n_tickers": 52,
+  "n_sectors": 11,
+  "universe": {
+    "TSLA": {
+      "sector": "Automotive"
+    },
+    "NIO": {
+      "sector": "Automotive"
+    },
+    "F": {
+      "sector": "Automotive"
+    },
+    "RACE": {
+      "sector": "Automotive"
+    },
+    "DIS": {
+      "sector": "Communication Services"
+    },
+    "T": {
+      "sector": "Communication Services"
+    },
+    "SNAP": {
+      "sector": "Communication Services"
+    },
+    "BIDU": {
+      "sector": "Communication Services"
+    },
+    "SPOT": {
+      "sector": "Communication Services"
+    },
+    "NTES": {
+      "sector": "Communication Services"
+    },
+    "GOOGL": {
+      "sector": "Communication Services"
+    },
+    "BABA": {
+      "sector": "Consumer Discretionary"
+    },
+    "NKE": {
+      "sector": "Consumer Discretionary"
+    },
+    "CVNA": {
+      "sector": "Consumer Discretionary"
+    },
+    "KO": {
+      "sector": "Consumer Staples"
+    },
+    "SBUX": {
+      "sector": "Consumer Staples"
+    },
+    "PEP": {
+      "sector": "Consumer Staples"
+    },
+    "TGT": {
+      "sector": "Consumer Staples"
+    },
+    "DECK": {
+      "sector": "Consumer Staples"
+    },
+    "MSTR": {
+      "sector": "Crypto"
+    },
+    "XOM": {
+      "sector": "Energy"
+    },
+    "CVX": {
+      "sector": "Energy"
+    },
+    "OXY": {
+      "sector": "Energy"
+    },
+    "SLB": {
+      "sector": "Energy"
+    },
+    "PSX": {
+      "sector": "Energy"
+    },
+    "FSLR": {
+      "sector": "Energy"
+    },
+    "PBR": {
+      "sector": "Energy"
+    },
+    "PYPL": {
+      "sector": "Financials"
+    },
+    "V": {
+      "sector": "Financials"
+    },
+    "C": {
+      "sector": "Financials"
+    },
+    "JPM": {
+      "sector": "Financials"
+    },
+    "GILD": {
+      "sector": "Healthcare"
+    },
+    "AMGN": {
+      "sector": "Healthcare"
+    },
+    "NVO": {
+      "sector": "Healthcare"
+    },
+    "CAH": {
+      "sector": "Healthcare"
+    },
+    "MMM": {
+      "sector": "Industrials"
+    },
+    "NEM": {
+      "sector": "Materials"
+    },
+    "VALE": {
+      "sector": "Materials"
+    },
+    "AAPL": {
+      "sector": "Technology"
+    },
+    "NVDA": {
+      "sector": "Technology"
+    },
+    "MSFT": {
+      "sector": "Technology"
+    },
+    "INTC": {
+      "sector": "Technology"
+    },
+    "AMD": {
+      "sector": "Technology"
+    },
+    "QCOM": {
+      "sector": "Technology"
+    },
+    "ADBE": {
+      "sector": "Technology"
+    },
+    "ORCL": {
+      "sector": "Technology"
+    },
+    "AMAT": {
+      "sector": "Technology"
+    },
+    "TXN": {
+      "sector": "Technology"
+    },
+    "ASML": {
+      "sector": "Technology"
+    },
+    "AI": {
+      "sector": "Technology"
+    },
+    "SMCI": {
+      "sector": "Technology"
+    },
+    "MSI": {
+      "sector": "Technology"
+    }
+  },
+  "sectors": {
+    "Automotive": [
+      "TSLA",
+      "NIO",
+      "F",
+      "RACE"
+    ],
+    "Communication Services": [
+      "DIS",
+      "T",
+      "SNAP",
+      "BIDU",
+      "SPOT",
+      "NTES",
+      "GOOGL"
+    ],
+    "Consumer Discretionary": [
+      "BABA",
+      "NKE",
+      "CVNA"
+    ],
+    "Consumer Staples": [
+      "KO",
+      "SBUX",
+      "PEP",
+      "TGT",
+      "DECK"
+    ],
+    "Crypto": [
+      "MSTR"
+    ],
+    "Energy": [
+      "XOM",
+      "CVX",
+      "OXY",
+      "SLB",
+      "PSX",
+      "FSLR",
+      "PBR"
+    ],
+    "Financials": [
+      "PYPL",
+      "V",
+      "C",
+      "JPM"
+    ],
+    "Healthcare": [
+      "GILD",
+      "AMGN",
+      "NVO",
+      "CAH"
+    ],
+    "Industrials": [
+      "MMM"
+    ],
+    "Materials": [
+      "NEM",
+      "VALE"
+    ],
+    "Technology": [
+      "AAPL",
+      "NVDA",
+      "MSFT",
+      "INTC",
+      "AMD",
+      "QCOM",
+      "ADBE",
+      "ORCL",
+      "AMAT",
+      "TXN",
+      "ASML",
+      "AI",
+      "SMCI",
+      "MSI"
+    ]
+  },
+  "prices_summary": {
+    "TSLA": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "NIO": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "F": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "RACE": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "DIS": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "T": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "SNAP": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "BIDU": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "SPOT": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "NTES": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "GOOGL": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "BABA": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "NKE": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "CVNA": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "SBUX": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "PEP": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "TGT": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "DECK": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "MSTR": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "XOM": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "CVX": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "OXY": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "SLB": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "PSX": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "FSLR": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "PBR": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "PYPL": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "V": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "C": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "JPM": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "GILD": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "AMGN": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "NVO": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "CAH": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "MMM": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "NEM": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "VALE": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "NVDA": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "MSFT": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "INTC": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "AMD": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "ADBE": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "ORCL": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "AMAT": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "TXN": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "ASML": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "AI": {
+      "rows": 1079,
+      "start": "2020-12-09",
+      "end": "2025-03-27"
+    },
+    "SMCI": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "MSI": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    }
+  },
+  "news_summary": {
+    "TSLA": 9854,
+    "NIO": 4203,
+    "F": 1587,
+    "RACE": 690,
+    "DIS": 8617,
+    "T": 4812,
+    "SNAP": 2363,
+    "BIDU": 2116,
+    "SPOT": 1671,
+    "NTES": 805,
+    "GOOGL": 689,
+    "BABA": 4449,
+    "NKE": 3296,
+    "CVNA": 1141,
+    "KO": 3648,
+    "SBUX": 3604,
+    "PEP": 2630,
+    "TGT": 2464,
+    "DECK": 674,
+    "MSTR": 649,
+    "XOM": 6702,
+    "CVX": 5839,
+    "OXY": 3214,
+    "SLB": 1847,
+    "PSX": 1298,
+    "FSLR": 1274,
+    "PBR": 975,
+    "PYPL": 4208,
+    "V": 3499,
+    "C": 2243,
+    "JPM": 660,
+    "GILD": 3669,
+    "AMGN": 2105,
+    "NVO": 1049,
+    "CAH": 889,
+    "MMM": 2283,
+    "NEM": 1418,
+    "VALE": 653,
+    "AAPL": 9338,
+    "NVDA": 9025,
+    "MSFT": 8737,
+    "INTC": 6286,
+    "AMD": 5899,
+    "QCOM": 3150,
+    "ADBE": 2682,
+    "ORCL": 2347,
+    "AMAT": 1800,
+    "TXN": 1704,
+    "ASML": 1339,
+    "AI": 1267,
+    "SMCI": 669,
+    "MSI": 587
+  },
+  "macro_series": [
+    "DFF",
+    "DGS10",
+    "DGS2",
+    "VIXCLS",
+    "DTWEXBGS",
+    "CPIAUCSL",
+    "UNRATE",
+    "T10Y2Y"
+  ],
+  "macro_rows": 1914,
+  "sources": {
+    "prices": "yfinance",
+    "news": "fnspid",
+    "macro": "fred",
+    "fundamentals": "yfinance"
+  },
+  "data_windows": {
+    "prices": {
+      "start": "2020-01-01",
+      "end": "2025-03-28"
+    },
+    "news": {
+      "start": "2020-01-01",
+      "end": "2023-12-31",
+      "source": "fnspid"
+    },
+    "macro": {
+      "start": "2020-01-01",
+      "end": "2025-03-28"
+    },
+    "note": "News covers 2020-2023 only. Ablation OOS must fall within the news window."
+  }
+}
