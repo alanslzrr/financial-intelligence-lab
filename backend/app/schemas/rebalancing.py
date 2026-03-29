@@ -1,0 +1,64 @@
+from pydantic import BaseModel, Field
+from datetime import datetime
+from uuid import UUID
+
+
+class AllocationConstraint(BaseModel):
+    symbol: str
+    min_weight: float = 0.0
+    max_weight: float = 1.0
+
+
+class ConstraintsConfig(BaseModel):
+    max_weight_per_asset: float = Field(default=0.25, ge=0.01, le=1.0)
+    min_weight_per_asset: float = Field(default=0.03, ge=0.0, le=0.5)
+    max_weight_per_sector: float = Field(default=0.40, ge=0.05, le=1.0)
+    max_turnover: float = Field(default=0.30, ge=0.0, le=1.0)
+    max_assets: int = Field(default=15, ge=1, le=100)
+
+
+class RebalancingRequest(BaseModel):
+    portfolio_id: UUID
+    constraints: ConstraintsConfig = ConstraintsConfig()
+    use_sentiment: bool = True
+    use_predictions: bool = True
+    use_ocr_data: bool = False
+
+
+class RebalancingAction(BaseModel):
+    symbol: str
+    current_weight: float
+    target_weight: float
+    action: str
+    delta: float
+
+
+class RebalancingResponse(BaseModel):
+    portfolio_id: int
+    actions: list[RebalancingAction]
+    expected_return: float | None = None
+    expected_risk: float | None = None
+    reasoning: str | None = None
+
+
+class RebalancingRecommendationOut(BaseModel):
+    id: UUID
+    portfolio_id: UUID
+    current_weights: dict
+    recommended_weights: dict
+    trades: list[dict]
+    all_constraints_satisfied: bool
+    solver_time_ms: int | None
+    sharpe_before: float | None
+    sharpe_after: float | None
+    status: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class RebalancingTaskResponse(BaseModel):
+    task_id: str
+    status: str
+    message: str

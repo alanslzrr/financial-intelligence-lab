@@ -1,0 +1,47 @@
+from pydantic import BaseModel, Field
+from datetime import datetime
+from uuid import UUID
+
+
+class NewsItem(BaseModel):
+    headline: str
+    source: str
+    url: str
+    published_at: datetime
+    sentiment_score: float | None = None
+    sentiment_label: str | None = None
+
+
+class SentimentRequest(BaseModel):
+    asset_id: UUID
+    source: str = "finnhub"
+    days_back: int = Field(default=7, ge=1, le=90)
+
+
+class SentimentResponse(BaseModel):
+    symbol: str
+    overall_score: float
+    overall_label: str
+    news_count: int
+    items: list[NewsItem]
+
+
+class SentimentScoreOut(BaseModel):
+    id: UUID
+    asset_id: UUID
+    score: float
+    label: str
+    confidence: float | None
+    model_version: str
+    source: str | None
+    source_text: str | None
+    scored_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SentimentTaskResponse(BaseModel):
+    task_id: str
+    status: str
+    message: str

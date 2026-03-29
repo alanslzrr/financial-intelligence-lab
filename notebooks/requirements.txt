@@ -1,0 +1,42 @@
+# ── Core data ──
+pandas==2.2.3
+numpy==1.26.4
+matplotlib==3.9.2
+seaborn==0.13.2
+plotly==5.24.1
+
+# ── Data sources ──
+yfinance==0.2.50
+fredapi==0.5.2
+edgartools==3.0.0
+finnhub-python==2.4.20
+requests==2.32.3
+
+# ── NLP / Sentiment ──
+transformers==4.47.0
+torch==2.5.0
+datasets==3.1.0
+
+# ── Time Series Prediction ──
+scikit-learn==1.5.2
+statsmodels==0.14.4
+
+# ── Computer Vision / OCR ──
+opencv-python==4.10.0.84
+pytesseract==0.3.13
+# paddleocr==2.9.1
+# paddlepaddle==3.0.0
+
+# ── Optimization ──
+ortools==9.11.4210
+scipy==1.14.1
+
+# ── Portfolio metrics ──
+quantstats==0.0.64
+
+# ── Technical indicators ──
+ta==0.11.0
+
+# ── Jupyter ──
+jupyter==1.1.1
+ipywidgets==8.1.5
