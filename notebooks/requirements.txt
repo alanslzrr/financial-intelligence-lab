@@ -6,7 +6,7 @@ seaborn==0.13.2
 plotly==5.24.1
 
 # ── Data sources ──
-yfinance==0.2.50
+yfinance==0.2.66
 fredapi==0.5.2
 edgartools==3.0.0
 finnhub-python==2.4.20
