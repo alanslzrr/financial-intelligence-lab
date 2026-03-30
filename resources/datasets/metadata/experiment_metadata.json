@@ -1,10 +1,10 @@
 {
   "experiment": "walk_forward_ablation",
-  "created_at": "2026-03-29T21:31:21.048557",
+  "created_at": "2026-03-30T16:55:57.037402",
   "start": "2020-01-01",
   "end": "2025-03-28",
   "n_tickers": 52,
-  "n_sectors": 11,
+  "n_sectors": 10,
   "universe": {
     "TSLA": {
       "sector": "Automotive"
@@ -61,10 +61,10 @@
       "sector": "Consumer Staples"
     },
     "DECK": {
-      "sector": "Consumer Staples"
+      "sector": "Consumer Discretionary"
     },
     "MSTR": {
-      "sector": "Crypto"
+      "sector": "Technology"
     },
     "XOM": {
       "sector": "Energy"
@@ -82,7 +82,7 @@
       "sector": "Energy"
     },
     "FSLR": {
-      "sector": "Energy"
+      "sector": "Technology"
     },
     "PBR": {
       "sector": "Energy"
@@ -182,17 +182,32 @@
     "Consumer Discretionary": [
       "BABA",
       "NKE",
-      "CVNA"
+      "CVNA",
+      "DECK"
     ],
     "Consumer Staples": [
       "KO",
       "SBUX",
       "PEP",
-      "TGT",
-      "DECK"
+      "TGT"
     ],
-    "Crypto": [
-      "MSTR"
+    "Technology": [
+      "MSTR",
+      "FSLR",
+      "AAPL",
+      "NVDA",
+      "MSFT",
+      "INTC",
+      "AMD",
+      "QCOM",
+      "ADBE",
+      "ORCL",
+      "AMAT",
+      "TXN",
+      "ASML",
+      "AI",
+      "SMCI",
+      "MSI"
     ],
     "Energy": [
       "XOM",
@@ -200,7 +215,6 @@
       "OXY",
       "SLB",
       "PSX",
-      "FSLR",
       "PBR"
     ],
     "Financials": [
@@ -221,22 +235,6 @@
     "Materials": [
       "NEM",
       "VALE"
-    ],
-    "Technology": [
-      "AAPL",
-      "NVDA",
-      "MSFT",
-      "INTC",
-      "AMD",
-      "QCOM",
-      "ADBE",
-      "ORCL",
-      "AMAT",
-      "TXN",
-      "ASML",
-      "AI",
-      "SMCI",
-      "MSI"
     ]
   },
   "prices_summary": {
@@ -484,6 +482,21 @@
       "rows": 1316,
       "start": "2020-01-02",
       "end": "2025-03-27"
+    },
+    "KO": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "AAPL": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
+    },
+    "QCOM": {
+      "rows": 1316,
+      "start": "2020-01-02",
+      "end": "2025-03-27"
     }
   },
   "news_summary": {
@@ -572,5 +585,17 @@
       "end": "2025-03-28"
     },
     "note": "News covers 2020-2023 only. Ablation OOS must fall within the news window."
+  },
+  "experiment_windows": {
+    "train_start": "2020-01-01",
+    "train_end": "2021-12-31",
+    "oos_start": "2022-01-01",
+    "oos_end": "2023-12-31",
+    "rebalance_frequency": "monthly",
+    "note": "Walk-forward: model retrains with expanding window each month within OOS period"
+  },
+  "sentiment_config": {
+    "fill_policy": "none",
+    "note": "No fill. Sentiment only contributes on days where articles exist. Days without coverage rely on other signals only."
   }
 }
