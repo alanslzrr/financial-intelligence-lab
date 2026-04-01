@@ -41,3 +41,6 @@ ta==0.11.0
 jupyter==1.1.1
 ipywidgets==8.1.5
 datasets
+
+# ── OR-Tools ──
+ortools==9.11.4210
