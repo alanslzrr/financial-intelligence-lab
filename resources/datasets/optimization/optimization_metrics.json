@@ -1,0 +1,92 @@
+{
+  "B0_equal_weight": {
+    "n_days": 501,
+    "total_return": 0.2611,
+    "ann_return": 0.1238,
+    "ann_volatility": 0.2521,
+    "sharpe_ratio": 0.4909,
+    "sortino_ratio": 0.7749,
+    "max_drawdown": -0.2617,
+    "calmar_ratio": 0.4729,
+    "avg_turnover": 0.0819,
+    "n_rebalances": 24
+  },
+  "B1_buy_and_hold": {
+    "n_days": 501,
+    "total_return": 0.2339,
+    "ann_return": 0.1115,
+    "ann_volatility": 0.2252,
+    "sharpe_ratio": 0.495,
+    "sortino_ratio": 0.7482,
+    "max_drawdown": -0.2223,
+    "calmar_ratio": 0.5015
+  },
+  "V1_tech_csp": {
+    "n_days": 501,
+    "total_return": 0.5625,
+    "ann_return": 0.2517,
+    "ann_volatility": 0.2075,
+    "sharpe_ratio": 1.2129,
+    "sortino_ratio": 1.8619,
+    "max_drawdown": -0.1821,
+    "calmar_ratio": 1.3821,
+    "avg_turnover": 0.5498,
+    "n_rebalances": 24,
+    "avg_csp_time_ms": 20.6,
+    "csp_all_optimal": true
+  },
+  "V2_tech_sent_csp": {
+    "n_days": 501,
+    "total_return": 0.7203,
+    "ann_return": 0.3137,
+    "ann_volatility": 0.1954,
+    "sharpe_ratio": 1.606,
+    "sortino_ratio": 2.3443,
+    "max_drawdown": -0.1691,
+    "calmar_ratio": 1.8557,
+    "avg_turnover": 0.5466,
+    "n_rebalances": 24,
+    "avg_csp_time_ms": 92.4,
+    "csp_all_optimal": false
+  },
+  "V3_tech_pred_csp": {
+    "n_days": 501,
+    "total_return": 0.6166,
+    "ann_return": 0.2733,
+    "ann_volatility": 0.2084,
+    "sharpe_ratio": 1.3114,
+    "sortino_ratio": 2.2053,
+    "max_drawdown": -0.1915,
+    "calmar_ratio": 1.427,
+    "avg_turnover": 0.5449,
+    "n_rebalances": 24,
+    "avg_csp_time_ms": 13.1,
+    "csp_all_optimal": true
+  },
+  "V4_full_pipeline": {
+    "n_days": 501,
+    "total_return": 0.8304,
+    "ann_return": 0.3554,
+    "ann_volatility": 0.1822,
+    "sharpe_ratio": 1.951,
+    "sortino_ratio": 2.8675,
+    "max_drawdown": -0.1686,
+    "calmar_ratio": 2.1079,
+    "avg_turnover": 0.5465,
+    "n_rebalances": 24,
+    "avg_csp_time_ms": 8.8,
+    "csp_all_optimal": true
+  },
+  "V5_no_csp": {
+    "n_days": 501,
+    "total_return": 0.5864,
+    "ann_return": 0.2613,
+    "ann_volatility": 0.1928,
+    "sharpe_ratio": 1.3555,
+    "sortino_ratio": 1.9363,
+    "max_drawdown": -0.2153,
+    "calmar_ratio": 1.2134,
+    "avg_turnover": 1.3906,
+    "n_rebalances": 24
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "V1_tech_csp": {
+    "total_rebalances": 24,
+    "optimal": 24,
+    "feasible": 24,
+    "failed": 0,
+    "pct_feasible": 100.0
+  },
+  "V2_tech_sent_csp": {
+    "total_rebalances": 24,
+    "optimal": 23,
+    "feasible": 24,
+    "failed": 0,
+    "pct_feasible": 100.0
+  },
+  "V3_tech_pred_csp": {
+    "total_rebalances": 24,
+    "optimal": 24,
+    "feasible": 24,
+    "failed": 0,
+    "pct_feasible": 100.0
+  },
+  "V4_full_pipeline": {
+    "total_rebalances": 24,
+    "optimal": 24,
+    "feasible": 24,
+    "failed": 0,
+    "pct_feasible": 100.0
+  }
+}
