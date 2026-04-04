@@ -67,3 +67,5 @@ resources/datasets/documents/uploads/
 
 # misc
 *.pem
+
+resources/datasets/vision/images

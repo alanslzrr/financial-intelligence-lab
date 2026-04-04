@@ -2,6 +2,7 @@
 pandas==2.2.3
 numpy==1.26.4
 matplotlib==3.9.2
+mplfinance==0.12.10b0
 seaborn==0.13.2
 plotly==5.24.1
 
@@ -15,6 +16,7 @@ requests==2.32.3
 # ── NLP / Sentiment ──
 transformers==4.47.0
 torch==2.5.0
+torchvision==0.20.0
 datasets==3.1.0
 
 # ── Time Series Prediction ──
@@ -40,7 +42,3 @@ ta==0.11.0
 # ── Jupyter ──
 jupyter==1.1.1
 ipywidgets==8.1.5
-datasets
-
-# ── OR-Tools ──
-ortools==9.11.4210
