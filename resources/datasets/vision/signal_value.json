@@ -1,0 +1,7 @@
+{
+  "trailing_5d_mae": 0.004333,
+  "har_rv_mae": 0.003816,
+  "dual_path_mae": 0.003963,
+  "har_vs_trailing_improvement_pct": 11.94,
+  "dual_vs_trailing_improvement_pct": 8.55
+}
