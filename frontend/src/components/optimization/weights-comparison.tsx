@@ -1,5 +1,6 @@
 "use client"
 
+import { Info } from "lucide-react"
 import {
   BarChart,
   Bar,
@@ -23,17 +24,31 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { StatCard } from "@/components/shared/stat-card"
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from "@/components/ui/tooltip"
+import { Badge } from "@/components/ui/badge"
 import type { OptimizationResponse } from "@/types"
 
 interface WeightsComparisonProps {
   data: OptimizationResponse
 }
 
+const CHART_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+]
+
 const chartConfig = {
   weight: {
     label: "Weight",
-    color: "hsl(var(--foreground))",
+    color: "var(--chart-1)",
   },
 } satisfies ChartConfig
 
@@ -45,23 +60,76 @@ export function WeightsComparison({ data }: WeightsComparisonProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard
-          label="Expected Return"
-          value={`${(data.expected_annual_return * 100).toFixed(2)}%`}
-          description="Annualized"
-        />
-        <StatCard
-          label="Expected Volatility"
-          value={`${(data.expected_annual_volatility * 100).toFixed(2)}%`}
-          description="Annualized"
-        />
-        <StatCard
-          label="Sharpe Ratio"
-          value={data.sharpe_ratio.toFixed(3)}
-          description={`Algorithm: ${data.algorithm.toUpperCase()}`}
-        />
-      </div>
+      <TooltipProvider>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {/* Expected Return */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground">Expected Return</p>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="size-3.5 text-muted-foreground/60" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    The annualized expected portfolio return based on historical data and optimized weights.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
+                {(data.expected_annual_return * 100).toFixed(2)}%
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Annualized</p>
+            </CardContent>
+          </Card>
+
+          {/* Expected Volatility */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground">Expected Volatility</p>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="size-3.5 text-muted-foreground/60" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Annualized standard deviation of returns. Lower values indicate less risk.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
+                {(data.expected_annual_volatility * 100).toFixed(2)}%
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Annualized</p>
+            </CardContent>
+          </Card>
+
+          {/* Sharpe Ratio */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground">Sharpe Ratio</p>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="size-3.5 text-muted-foreground/60" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Risk-adjusted return metric. Higher is better. Values above 1.0 are generally considered good.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
+                {data.sharpe_ratio.toFixed(3)}
+              </p>
+              <div className="mt-1 flex items-center gap-1.5">
+                <Badge variant="secondary" className="font-mono uppercase text-[10px]">
+                  {data.algorithm}
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </TooltipProvider>
 
       <Card>
         <CardHeader className="pb-2">
@@ -107,8 +175,8 @@ export function WeightsComparison({ data }: WeightsComparisonProps) {
                 {chartData.map((_, index) => (
                   <Cell
                     key={index}
-                    fill="hsl(var(--foreground))"
-                    fillOpacity={0.15 + (index % 4) * 0.15}
+                    fill={CHART_COLORS[index % CHART_COLORS.length]}
+                    fillOpacity={0.85}
                   />
                 ))}
               </Bar>
