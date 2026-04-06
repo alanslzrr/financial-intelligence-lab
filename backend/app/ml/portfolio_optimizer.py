@@ -561,13 +561,15 @@ class PortfolioOptimizer:
             constraints=config,
         )
 
-        expected_annual_return = float(np.dot(optimal_weights, mu) * 252.0)
+        # use raw historical mean for display metrics (not signal-boosted mu)
+        # so "expected return" reflects actual historical performance, not z-score signals
+        expected_annual_return = float(np.dot(optimal_weights, historical_mean) * 252.0)
         expected_annual_volatility = float(np.sqrt(np.maximum(optimal_weights @ cov @ optimal_weights, 1e-12)) * np.sqrt(252.0))
         sharpe_ratio = float((expected_annual_return - risk_free_rate) / max(expected_annual_volatility, 1e-8))
 
         current_sharpe = None
         if current_weights is not None and current_weights.sum() > 0:
-            current_return = float(np.dot(current_weights, mu) * 252.0)
+            current_return = float(np.dot(current_weights, historical_mean) * 252.0)
             current_vol = float(np.sqrt(np.maximum(current_weights @ cov @ current_weights, 1e-12)) * np.sqrt(252.0))
             current_sharpe = float((current_return - risk_free_rate) / max(current_vol, 1e-8))
 
