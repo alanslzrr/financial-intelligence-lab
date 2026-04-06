@@ -25,7 +25,7 @@ interface ForecastChartProps {
 const chartConfig = {
   predicted_price: {
     label: "Predicted Price",
-    color: "hsl(var(--foreground))",
+    color: "hsl(var(--chart-1, 220 70% 50%))",
   },
   confidence_upper: {
     label: "Upper Bound",
@@ -42,7 +42,6 @@ interface ChartDataPoint {
   predicted_price: number
   confidence_upper: number | null
   confidence_lower: number | null
-  band?: [number | null, number | null]
 }
 
 export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
@@ -61,30 +60,18 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
   )
 
   return (
-    <ChartContainer config={chartConfig} className="h-64 w-full">
+    <ChartContainer config={chartConfig} className="h-80 w-full">
       <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 8 }}>
         <defs>
           <linearGradient id="fillPrice" x1="0" y1="0" x2="0" y2="1">
             <stop
               offset="5%"
-              stopColor="hsl(var(--foreground))"
-              stopOpacity={0.15}
+              stopColor="var(--color-predicted_price, hsl(220 70% 50%))"
+              stopOpacity={0.2}
             />
             <stop
               offset="95%"
-              stopColor="hsl(var(--foreground))"
-              stopOpacity={0}
-            />
-          </linearGradient>
-          <linearGradient id="fillBand" x1="0" y1="0" x2="0" y2="1">
-            <stop
-              offset="5%"
-              stopColor="hsl(var(--muted-foreground))"
-              stopOpacity={0.1}
-            />
-            <stop
-              offset="95%"
-              stopColor="hsl(var(--muted-foreground))"
+              stopColor="var(--color-predicted_price, hsl(220 70% 50%))"
               stopOpacity={0}
             />
           </linearGradient>
@@ -118,16 +105,16 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
             <Area
               type="monotone"
               dataKey="confidence_upper"
-              stroke="hsl(var(--muted-foreground))"
+              stroke="hsl(var(--muted-foreground) / 0.4)"
               strokeWidth={1}
               strokeDasharray="4 2"
-              fill="url(#fillBand)"
+              fill="hsl(var(--muted-foreground) / 0.08)"
               dot={false}
             />
             <Area
               type="monotone"
               dataKey="confidence_lower"
-              stroke="hsl(var(--muted-foreground))"
+              stroke="hsl(var(--muted-foreground) / 0.4)"
               strokeWidth={1}
               strokeDasharray="4 2"
               fill="transparent"
@@ -138,7 +125,7 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
         <Area
           type="monotone"
           dataKey="predicted_price"
-          stroke="hsl(var(--foreground))"
+          stroke="var(--color-predicted_price, hsl(220 70% 50%))"
           strokeWidth={2}
           fill="url(#fillPrice)"
           dot={false}
