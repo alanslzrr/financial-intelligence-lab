@@ -39,6 +39,7 @@ class SentimentScoreOut(BaseModel):
 
     class Config:
         from_attributes = True
+        protected_namespaces = ()
 
 
 class SentimentTaskResponse(BaseModel):

@@ -18,8 +18,9 @@ class ConstraintsConfig(BaseModel):
 
 
 class RebalancingRequest(BaseModel):
-    portfolio_id: UUID
-    constraints: ConstraintsConfig = ConstraintsConfig()
+    portfolio_id: UUID | None = None
+    risk_tolerance: float = Field(default=0.5, ge=0.0, le=1.0)
+    constraints: list[AllocationConstraint] = Field(default_factory=list)
     use_sentiment: bool = True
     use_predictions: bool = True
     use_ocr_data: bool = False
@@ -34,7 +35,7 @@ class RebalancingAction(BaseModel):
 
 
 class RebalancingResponse(BaseModel):
-    portfolio_id: int
+    portfolio_id: UUID
     actions: list[RebalancingAction]
     expected_return: float | None = None
     expected_risk: float | None = None
