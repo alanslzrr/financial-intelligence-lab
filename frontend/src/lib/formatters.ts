@@ -1,6 +1,18 @@
 import { format, formatDistanceToNow, parseISO } from "date-fns"
 
 /**
+ * Ensure a date string is in ISO 8601 datetime format for the backend.
+ * Converts "2024-01-01" → "2024-01-01T00:00:00" so Pydantic's `datetime`
+ * parser accepts it. Already-valid datetime strings pass through unchanged.
+ */
+export function toISODateTime(dateStr: string): string {
+  if (!dateStr) return dateStr
+  // Already has a time component (contains T or space separator)
+  if (/[T _t]/.test(dateStr)) return dateStr
+  return `${dateStr}T00:00:00`
+}
+
+/**
  * Format a numeric amount as a currency string.
  * Falls back to USD if the currency code is invalid.
  */
