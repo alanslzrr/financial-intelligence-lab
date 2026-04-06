@@ -28,6 +28,7 @@ from app.api.v1.sentiment.router import router as sentiment_router
 from app.api.v1.prediction.router import router as prediction_router
 from app.api.v1.rebalancing.router import router as rebalancing_router
 from app.api.v1.documents.router import router as documents_router
+from app.api.v1.volatility.router import router as volatility_router
 from app.api.v1.tasks.router import router as tasks_router
 
 
@@ -47,6 +48,7 @@ api_router.include_router(sentiment_router, prefix="/sentiment", tags=["sentimen
 api_router.include_router(prediction_router, prefix="/prediction", tags=["prediction"])
 api_router.include_router(rebalancing_router, prefix="/rebalancing", tags=["rebalancing"])
 api_router.include_router(documents_router, prefix="/documents", tags=["documents"])
+api_router.include_router(volatility_router, prefix="/volatility", tags=["volatility"])
 api_router.include_router(tasks_router, prefix="/tasks", tags=["tasks"])
 
 __all__ = ["api_router"]
