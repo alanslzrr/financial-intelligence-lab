@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiClient } from "@/lib/api-client"
+import { toISODateTime } from "@/lib/formatters"
 import type {
   OperationCreate,
   OperationFilter,
@@ -35,8 +36,8 @@ export function useOperations(filters: OperationFilter) {
           portfolio_id: filters.portfolio_id,
           asset_symbol: filters.asset_symbol,
           operation_type: filters.operation_type,
-          date_from: filters.date_from,
-          date_to: filters.date_to,
+          date_from: filters.date_from ? toISODateTime(filters.date_from) : undefined,
+          date_to: filters.date_to ? toISODateTime(filters.date_to) : undefined,
           skip: filters.skip,
           limit: filters.limit,
         },
@@ -50,7 +51,10 @@ export function useCreateOperation() {
 
   return useMutation({
     mutationFn: (data: OperationCreate) =>
-      apiClient.post<OperationResponse>("/api/v1/operations/", data),
+      apiClient.post<OperationResponse>("/api/v1/operations/", {
+        ...data,
+        operation_date: toISODateTime(data.operation_date),
+      }),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: operationKeys.lists() })
       queryClient.invalidateQueries({
