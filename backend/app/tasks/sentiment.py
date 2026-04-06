@@ -1,22 +1,35 @@
+import asyncio
+
 from app.core.celery_app import celery_app
+from app.services.sentiment_service import SentimentService
+from app.tasks.utils import complete_tracked_session, fail_tracked_session, open_tracked_session
 
 
 @celery_app.task(name="app.tasks.sentiment.analyze_news", bind=True)
-def analyze_news(self, asset_id: str, news_items: list[dict]):
+def analyze_news(self, symbol: str, news_items: list[dict] | None = None):
     """
     async task: analyze news sentiment with finbert.
     we run this on the 'ml' queue.
 
     args:
-        asset_id: uuid of the asset
-        news_items: list of {"headline": str, "source": str, "datetime": str}
+        symbol: traded symbol
+        news_items: optional raw news payload
 
     returns:
         dict with analysis results
     """
-    # TODO: implement when the nlp module is ready
-    return {
-        "asset_id": asset_id,
-        "scores_count": len(news_items),
-        "status": "stub_completed",
-    }
+    db, tracker = open_tracked_session(
+        task_id=self.request.id,
+        task_type="sentiment",
+        input_params={"symbol": symbol, "news_items": news_items or []},
+    )
+    try:
+        service = SentimentService(db)
+        response = asyncio.run(service.get_symbol_sentiment(symbol, limit=10))
+        service.save_symbol_sentiment(symbol, response)
+        payload = response.model_dump(mode="json")
+        complete_tracked_session(db, tracker, payload)
+        return payload
+    except Exception as exc:
+        fail_tracked_session(db, tracker, exc)
+        raise
