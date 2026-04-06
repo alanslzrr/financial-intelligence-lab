@@ -1,3 +1,10 @@
+"""
+legacy documents router.
+
+this module is intentionally retained after the OCR -> CWT volatility pivot so
+the repository still reflects the architectural evolution documented in the ADR.
+the active vision runtime now lives under `/api/v1/volatility`.
+"""
 from fastapi import APIRouter, HTTPException, UploadFile, File
 
 router = APIRouter()
