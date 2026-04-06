@@ -1,3 +1,4 @@
+import { Info } from "lucide-react"
 import {
   Table,
   TableBody,
@@ -8,7 +9,12 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { StatCard } from "@/components/shared/stat-card"
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from "@/components/ui/tooltip"
 import type { RebalancingResponse, RebalancingAction } from "@/types"
 
 interface ActionsTableProps {
@@ -32,31 +38,78 @@ export function ActionsTable({ data }: ActionsTableProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard
-          label="Expected Return"
-          value={
-            data.expected_return !== null
-              ? `${(data.expected_return * 100).toFixed(2)}%`
-              : "N/A"
-          }
-          description="Post-rebalancing estimate"
-        />
-        <StatCard
-          label="Expected Risk"
-          value={
-            data.expected_risk !== null
-              ? `${(data.expected_risk * 100).toFixed(2)}%`
-              : "N/A"
-          }
-          description="Annualized volatility"
-        />
-        <StatCard
-          label="Actions"
-          value={String(data.actions.length)}
-          description={`${buyCount} buy · ${sellCount} sell · ${holdCount} hold`}
-        />
-      </div>
+      <TooltipProvider>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {/* Expected Return */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground">Expected Return</p>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="size-3.5 text-muted-foreground/60" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Annualized expected return based on historical performance of the optimized allocation.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
+                {data.expected_return !== null
+                  ? `${(data.expected_return * 100).toFixed(2)}%`
+                  : "N/A"}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Post-rebalancing estimate</p>
+            </CardContent>
+          </Card>
+
+          {/* Expected Risk */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground">Expected Risk</p>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="size-3.5 text-muted-foreground/60" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Annualized portfolio volatility estimated using Ledoit-Wolf shrinkage covariance. Lower is less risky.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
+                {data.expected_risk !== null
+                  ? `${(data.expected_risk * 100).toFixed(2)}%`
+                  : "N/A"}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Annualized volatility</p>
+            </CardContent>
+          </Card>
+
+          {/* Actions */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground">Actions</p>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="size-3.5 text-muted-foreground/60" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Number of trades needed to move from current weights to the optimized target allocation.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
+                {data.actions.length}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {buyCount} buy · {sellCount} sell · {holdCount} hold
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </TooltipProvider>
 
       <Card>
         <CardHeader className="pb-2">
