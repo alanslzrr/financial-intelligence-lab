@@ -31,6 +31,11 @@ services:
       - "8000:8000"
     env_file:
       - ./config/.env
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-finlab}:${DB_PASSWORD:-finlab}@db:5432/${DB_NAME:-portfolio_db}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
     depends_on:
       - db
       - redis
@@ -45,6 +50,11 @@ services:
     command: celery -A app.core.celery_app:celery_app worker -Q default -l info --concurrency=4
     env_file:
       - ./config/.env
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-finlab}:${DB_PASSWORD:-finlab}@db:5432/${DB_NAME:-portfolio_db}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
     depends_on:
       - db
       - redis
@@ -58,6 +68,11 @@ services:
     command: celery -A app.core.celery_app:celery_app worker -Q ml -l info --concurrency=2
     env_file:
       - ./config/.env
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-finlab}:${DB_PASSWORD:-finlab}@db:5432/${DB_NAME:-portfolio_db}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
     depends_on:
       - db
       - redis
@@ -65,6 +80,11 @@ services:
       - ./backend:/app
       - ./resources:/app/resources
       - ./ml_models:/app/ml_models
+    mem_limit: 4g
+    deploy:
+      resources:
+        limits:
+          memory: 4g
 
   # celery worker para ingesta de datos (IO-bound)
   celery-worker-ingestion:
@@ -72,6 +92,11 @@ services:
     command: celery -A app.core.celery_app:celery_app worker -Q ingestion -l info --concurrency=2
     env_file:
       - ./config/.env
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-finlab}:${DB_PASSWORD:-finlab}@db:5432/${DB_NAME:-portfolio_db}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
     depends_on:
       - db
       - redis
@@ -87,6 +112,11 @@ services:
       - "5555:5555"
     env_file:
       - ./config/.env
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-finlab}:${DB_PASSWORD:-finlab}@db:5432/${DB_NAME:-portfolio_db}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
     depends_on:
       - redis
 
