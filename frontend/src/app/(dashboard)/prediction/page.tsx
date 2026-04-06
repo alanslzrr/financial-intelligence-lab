@@ -44,11 +44,26 @@ function metricColor(value: number | null, metric: "mae" | "rmse") {
   return "text-red-500"
 }
 
+const LSTM_HORIZONS = [
+  { value: "1", label: "1 day" },
+  { value: "3", label: "3 days" },
+  { value: "5", label: "5 days" },
+]
+
+const ALL_HORIZONS = [
+  { value: "7", label: "7 days" },
+  { value: "14", label: "14 days" },
+  { value: "30", label: "30 days" },
+]
+
 export default function PredictionPage() {
   const [symbol, setSymbol] = React.useState("")
-  const [horizon, setHorizon] = React.useState("30")
+  const [horizon, setHorizon] = React.useState("5")
   const [modelType, setModelType] = React.useState<"lstm" | "transformer">("lstm")
   const [isUnderDevelopment, setIsUnderDevelopment] = React.useState(false)
+
+  const isLstm = modelType === "lstm"
+  const horizonOptions = isLstm ? LSTM_HORIZONS : ALL_HORIZONS
 
   const { mutate: predict, data, isPending, error, reset } = usePrediction()
 
@@ -122,13 +137,18 @@ export default function PredictionPage() {
                     <SelectValue placeholder="Select horizon" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="7">7 days</SelectItem>
-                    <SelectItem value="14">14 days</SelectItem>
-                    <SelectItem value="30">30 days</SelectItem>
-                    <SelectItem value="60">60 days</SelectItem>
-                    <SelectItem value="90">90 days</SelectItem>
+                    {horizonOptions.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
+                {isLstm && (
+                  <p className="text-[10px] text-muted-foreground">
+                    LSTM predicts 5-day forward returns. Max horizon: 5 days.
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -136,7 +156,12 @@ export default function PredictionPage() {
                 <Select
                   value={modelType}
                   onValueChange={(val) => {
-                    if (val) setModelType(val as "lstm" | "transformer")
+                    if (val) {
+                      const next = val as "lstm" | "transformer"
+                      setModelType(next)
+                      // reset horizon to default for the selected model
+                      setHorizon(next === "lstm" ? "5" : "7")
+                    }
                   }}
                 >
                   <SelectTrigger id="pred-model" className="w-full">
