@@ -1,13 +1,12 @@
 "use client"
 
 import {
-  AreaChart,
+  ComposedChart,
   Area,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
 } from "recharts"
 import {
   ChartContainer,
@@ -25,15 +24,15 @@ interface ForecastChartProps {
 const chartConfig = {
   predicted_price: {
     label: "Predicted Price",
-    color: "hsl(var(--chart-1, 220 70% 50%))",
+    color: "var(--chart-1)",
   },
   confidence_upper: {
     label: "Upper Bound",
-    color: "hsl(var(--muted-foreground))",
+    color: "var(--muted-foreground)",
   },
   confidence_lower: {
     label: "Lower Bound",
-    color: "hsl(var(--muted-foreground))",
+    color: "var(--muted-foreground)",
   },
 } satisfies ChartConfig
 
@@ -61,19 +60,11 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
 
   return (
     <ChartContainer config={chartConfig} className="h-80 w-full">
-      <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 8 }}>
+      <ComposedChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 8 }}>
         <defs>
           <linearGradient id="fillPrice" x1="0" y1="0" x2="0" y2="1">
-            <stop
-              offset="5%"
-              stopColor="var(--color-predicted_price, hsl(220 70% 50%))"
-              stopOpacity={0.2}
-            />
-            <stop
-              offset="95%"
-              stopColor="var(--color-predicted_price, hsl(220 70% 50%))"
-              stopOpacity={0}
-            />
+            <stop offset="5%" stopColor="var(--color-predicted_price)" stopOpacity={0.25} />
+            <stop offset="95%" stopColor="var(--color-predicted_price)" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" className="stroke-border/40" />
@@ -102,36 +93,38 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
         />
         {hasConfidence && (
           <>
-            <Area
+            <Line
               type="monotone"
               dataKey="confidence_upper"
-              stroke="hsl(var(--muted-foreground) / 0.4)"
+              stroke="var(--color-confidence_upper)"
               strokeWidth={1}
               strokeDasharray="4 2"
-              fill="hsl(var(--muted-foreground) / 0.08)"
+              strokeOpacity={0.5}
               dot={false}
+              connectNulls={false}
             />
-            <Area
+            <Line
               type="monotone"
               dataKey="confidence_lower"
-              stroke="hsl(var(--muted-foreground) / 0.4)"
+              stroke="var(--color-confidence_lower)"
               strokeWidth={1}
               strokeDasharray="4 2"
-              fill="transparent"
+              strokeOpacity={0.5}
               dot={false}
+              connectNulls={false}
             />
           </>
         )}
         <Area
           type="monotone"
           dataKey="predicted_price"
-          stroke="var(--color-predicted_price, hsl(220 70% 50%))"
+          stroke="var(--color-predicted_price)"
           strokeWidth={2}
           fill="url(#fillPrice)"
           dot={false}
           activeDot={{ r: 4 }}
         />
-      </AreaChart>
+      </ComposedChart>
     </ChartContainer>
   )
 }
