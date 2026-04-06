@@ -4,6 +4,10 @@ price predictor runtime for notebook 02.
 the notebook predicts one 5-day forward return per sample. in the api we map
 that return into a simple forecast path so the frontend can keep its existing
 `predicted_price` contract.
+
+IMPORTANT: the LSTM produces exactly one number — the predicted 5-day forward
+return. we only generate forecasts up to 5 business days. requests for longer
+horizons are clamped to 5 days for the LSTM model.
 """
 from __future__ import annotations
 
@@ -24,11 +28,15 @@ from app.ml.feature_builder import align_feature_columns, build_features, featur
 
 logger = logging.getLogger(__name__)
 
+# maximum forecast horizon the LSTM actually supports (5-day return)
+LSTM_MAX_HORIZON = 5
+
 
 @dataclass
 class PredictionResult:
     predicted_return_5d: float
     rmse: float
+    mae: float | None
     source: str
 
 
@@ -68,7 +76,7 @@ class PricePredictor:
         self._feature_columns: list[str] | None = None
         self._artifact_predictions: pd.DataFrame | None = None
         self._validation_metrics: dict | None = None
-        self._model_checked = False
+        self._model_loaded = False
 
     @property
     def model_dir(self) -> Path:
@@ -83,10 +91,11 @@ class PricePredictor:
         return DATASETS_ROOT / "predictions" / "validation_metrics.json"
 
     def _load_model(self) -> None:
-        if self._model_checked:
+        """load model once and cache in memory."""
+        if self._model_loaded:
             return
 
-        self._model_checked = True
+        self._model_loaded = True
         model_path = self.model_dir / "model.pt"
         scaler_path = self.model_dir / "scaler.pkl"
         features_path = self.model_dir / "feature_columns.json"
@@ -124,19 +133,27 @@ class PricePredictor:
         if self._validation_metrics is None and self.metrics_path.exists():
             self._validation_metrics = json.loads(self.metrics_path.read_text())
 
-    def _rmse_for_symbol(self, symbol: str) -> float:
+    def _metrics_for_symbol(self, symbol: str) -> tuple[float, float | None]:
+        """return (rmse, mae) for a symbol from validation metrics."""
         self._load_artifacts()
         if not self._validation_metrics:
-            return 0.080856
+            return 0.080856, 0.055713
 
         lstm_metrics = self._validation_metrics.get("lstm", {})
         per_ticker = lstm_metrics.get("per_ticker", {})
         symbol_metrics = per_ticker.get(symbol.upper(), {})
-        return float(symbol_metrics.get("rmse") or lstm_metrics.get("aggregate", {}).get("rmse") or 0.080856)
+        aggregate = lstm_metrics.get("aggregate", {})
+
+        rmse = float(symbol_metrics.get("rmse") or aggregate.get("rmse") or 0.080856)
+        mae_val = symbol_metrics.get("mae") or aggregate.get("mae")
+        mae = float(mae_val) if mae_val is not None else None
+
+        return rmse, mae
 
     def _artifact_prediction(self, symbol: str, ohlcv_data: pd.DataFrame) -> PredictionResult:
         self._load_artifacts()
         symbol = symbol.upper()
+        rmse, mae = self._metrics_for_symbol(symbol)
 
         if self._artifact_predictions is not None:
             rows = self._artifact_predictions[self._artifact_predictions["ticker"] == symbol]
@@ -144,7 +161,8 @@ class PricePredictor:
                 latest = rows.sort_values("date").iloc[-1]
                 return PredictionResult(
                     predicted_return_5d=float(latest["predicted_return_5d"]),
-                    rmse=self._rmse_for_symbol(symbol),
+                    rmse=rmse,
+                    mae=mae,
                     source="artifact_prediction_table",
                 )
 
@@ -156,7 +174,8 @@ class PricePredictor:
 
         return PredictionResult(
             predicted_return_5d=naive,
-            rmse=self._rmse_for_symbol(symbol),
+            rmse=rmse,
+            mae=mae,
             source="naive_5d_return_fallback",
         )
 
@@ -194,9 +213,11 @@ class PricePredictor:
                 tensor = torch.tensor(sequence, dtype=torch.float32, device=self.device).unsqueeze(0)
                 predicted_return = float(self._model(tensor).cpu().item())
 
+            rmse, mae = self._metrics_for_symbol(symbol)
             return PredictionResult(
                 predicted_return_5d=predicted_return,
-                rmse=self._rmse_for_symbol(symbol),
+                rmse=rmse,
+                mae=mae,
                 source="persisted_lstm_model",
             )
         except Exception as exc:
@@ -206,7 +227,9 @@ class PricePredictor:
     def predict(self, symbol: str, ohlcv_data: pd.DataFrame) -> list[dict]:
         frame = self._prepare_ohlcv(ohlcv_data)
         result = self.predict_return(symbol, frame)
-        horizon_days = self.horizon
+
+        # clamp horizon to what the LSTM actually supports
+        horizon_days = min(self.horizon, LSTM_MAX_HORIZON)
 
         if frame.empty:
             return []
@@ -215,19 +238,22 @@ class PricePredictor:
         last_date = pd.Timestamp(frame.index[-1])
         forecast_dates = pd.bdate_range(start=last_date + pd.Timedelta(days=1), periods=horizon_days)
 
+        # fixed confidence interval based on RMSE (not expanding with time)
         interval = 1.96 * result.rmse
+
         forecasts: list[dict] = []
         for step, forecast_date in enumerate(forecast_dates, start=1):
-            step_return = result.predicted_return_5d * (step / 5.0)
-            lower_return = (result.predicted_return_5d - interval) * (step / 5.0)
-            upper_return = (result.predicted_return_5d + interval) * (step / 5.0)
+            # linear interpolation of the 5-day return across the horizon
+            step_return = result.predicted_return_5d * (step / LSTM_MAX_HORIZON)
+            predicted_price = last_close * (1 + step_return)
 
+            # confidence band: fixed ± interval applied to the predicted price
             forecasts.append(
                 {
                     "date": forecast_date.date(),
-                    "predicted_price": round(last_close * (1 + step_return), 4),
-                    "confidence_lower": round(last_close * (1 + lower_return), 4),
-                    "confidence_upper": round(last_close * (1 + upper_return), 4),
+                    "predicted_price": round(predicted_price, 4),
+                    "confidence_lower": round(predicted_price * (1 - interval), 4),
+                    "confidence_upper": round(predicted_price * (1 + interval), 4),
                 }
             )
 
