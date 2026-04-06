@@ -168,10 +168,20 @@ class ApiClient {
       try {
         const errBody = await response.json()
         if (errBody?.detail) {
-          message =
-            typeof errBody.detail === "string"
-              ? errBody.detail
-              : JSON.stringify(errBody.detail)
+          if (typeof errBody.detail === "string") {
+            message = errBody.detail
+          } else if (Array.isArray(errBody.detail)) {
+            // Pydantic validation errors — extract human-readable messages
+            message = errBody.detail
+              .map((e: { msg?: string }) => {
+                const msg = e.msg ?? ""
+                // Strip "Value error, " prefix that Pydantic prepends
+                return msg.replace(/^Value error,\s*/i, "")
+              })
+              .join(". ")
+          } else {
+            message = JSON.stringify(errBody.detail)
+          }
         } else if (errBody?.message) {
           message = errBody.message
         }

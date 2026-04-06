@@ -24,7 +24,16 @@ export const registerSchema = z
     password: z
       .string()
       .min(8, { error: "Password must be at least 8 characters" })
-      .max(128, { error: "Password must be at most 128 characters" }),
+      .max(100, { error: "Password must be at most 100 characters" })
+      .refine((v) => /[A-Z]/.test(v), {
+        error: "Password must contain at least one uppercase letter",
+      })
+      .refine((v) => /[a-z]/.test(v), {
+        error: "Password must contain at least one lowercase letter",
+      })
+      .refine((v) => /\d/.test(v), {
+        error: "Password must contain at least one number",
+      }),
     confirm_password: z.string().min(1, { error: "Please confirm your password" }),
   })
   .refine((data) => data.password === data.confirm_password, {
@@ -122,7 +131,16 @@ export const passwordChangeSchema = z
     new_password: z
       .string()
       .min(8, { error: "New password must be at least 8 characters" })
-      .max(128, { error: "New password must be at most 128 characters" }),
+      .max(100, { error: "New password must be at most 100 characters" })
+      .refine((v) => /[A-Z]/.test(v), {
+        error: "New password must contain at least one uppercase letter",
+      })
+      .refine((v) => /[a-z]/.test(v), {
+        error: "New password must contain at least one lowercase letter",
+      })
+      .refine((v) => /\d/.test(v), {
+        error: "New password must contain at least one number",
+      }),
     confirm_new_password: z.string(),
   })
   .refine((data) => data.new_password === data.confirm_new_password, {
