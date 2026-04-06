@@ -1,43 +1,234 @@
 """
-price predictor - gap 3 (advanced ml).
+price predictor runtime for notebook 02.
 
-we support lstm and transformer architectures for financial time-series forecasting.
+the notebook predicts one 5-day forward return per sample. in the api we map
+that return into a simple forecast path so the frontend can keep its existing
+`predicted_price` contract.
 """
+from __future__ import annotations
+
+import json
+import logging
 import os
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from torch import nn
+
+from app.core.paths import DATASETS_ROOT, ML_MODELS_ROOT
+from app.ml.feature_builder import align_feature_columns, build_features, feature_columns_from_frame
+
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class PredictionResult:
+    predicted_return_5d: float
+    rmse: float
+    source: str
+
+
+class LSTMPredictor(nn.Module):
+    def __init__(
+        self,
+        input_size: int,
+        hidden_size: int = 64,
+        num_layers: int = 2,
+        dropout: float = 0.3,
+    ) -> None:
+        super().__init__()
+        self.lstm = nn.LSTM(
+            input_size=input_size,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            dropout=dropout if num_layers > 1 else 0.0,
+            batch_first=True,
+        )
+        self.dropout = nn.Dropout(dropout)
+        self.fc = nn.Linear(hidden_size, 1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        output, _ = self.lstm(x)
+        last_hidden = output[:, -1, :]
+        return self.fc(self.dropout(last_hidden)).squeeze(-1)
 
 
 class PricePredictor:
-    """
-    wraps an lstm or transformer model for n-day price forecasting.
-
-    training flow (notebook 03_price_prediction.ipynb):
-    1. fetch ohlcv data via yfinance
-    2. normalize + create sliding-window sequences
-    3. train model
-    4. evaluate mae / rmse on test split
-    5. save weights to HUGGINGFACE_CACHE_DIR or local path
-
-    inference flow (this class):
-    1. load saved weights
-    2. fetch recent ohlcv window
-    3. normalize with the same scaler
-    4. forward pass then denormalize and return forecasts
-    """
-
-    def __init__(self):
+    def __init__(self) -> None:
         self.model_type = os.getenv("PREDICTION_MODEL_TYPE", "lstm")
         self.horizon = int(os.getenv("PREDICTION_HORIZON_DAYS", "5"))
-        self._model = None
+        self.lookback = int(os.getenv("PREDICTION_LOOKBACK_DAYS", "60"))
+        self.device = torch.device("cpu")
+        self._model: LSTMPredictor | None = None
+        self._scaler = None
+        self._feature_columns: list[str] | None = None
+        self._artifact_predictions: pd.DataFrame | None = None
+        self._validation_metrics: dict | None = None
+        self._model_checked = False
 
-    def _load_model(self):
-        """loads saved model weights on first use."""
-        # TODO: implement model loading
-        raise NotImplementedError("Model loading not yet implemented")
+    @property
+    def model_dir(self) -> Path:
+        return ML_MODELS_ROOT / "lstm"
 
-    def predict(self, symbol: str, ohlcv_data) -> list[dict]:
-        """
-        runs inference on recent ohlcv data.
+    @property
+    def artifact_path(self) -> Path:
+        return DATASETS_ROOT / "predictions" / "predictions_lstm.parquet"
 
-        returns a list of {date, predicted_price, confidence_lower, confidence_upper}.
-        """
-        raise NotImplementedError("PricePredictor.predict not yet implemented")
+    @property
+    def metrics_path(self) -> Path:
+        return DATASETS_ROOT / "predictions" / "validation_metrics.json"
+
+    def _load_model(self) -> None:
+        if self._model_checked:
+            return
+
+        self._model_checked = True
+        model_path = self.model_dir / "model.pt"
+        scaler_path = self.model_dir / "scaler.pkl"
+        features_path = self.model_dir / "feature_columns.json"
+
+        if not model_path.exists() or not scaler_path.exists():
+            logger.info("lstm model artifacts not found in %s; using cached notebook outputs", self.model_dir)
+            return
+
+        try:
+            import joblib
+
+            state = torch.load(model_path, map_location=self.device, weights_only=True)
+            input_size = int(state["lstm.weight_ih_l0"].shape[1])
+            self._model = LSTMPredictor(input_size=input_size)
+            self._model.load_state_dict(state)
+            self._model.eval()
+            self._scaler = joblib.load(scaler_path)
+
+            if features_path.exists():
+                self._feature_columns = json.loads(features_path.read_text())
+
+            logger.info("loaded persisted lstm model from %s", model_path)
+        except Exception as exc:
+            logger.warning("failed to load persisted lstm model: %s", exc)
+            self._model = None
+            self._scaler = None
+            self._feature_columns = None
+
+    def _load_artifacts(self) -> None:
+        if self._artifact_predictions is None and self.artifact_path.exists():
+            self._artifact_predictions = pd.read_parquet(self.artifact_path)
+            self._artifact_predictions["ticker"] = self._artifact_predictions["ticker"].astype(str).str.upper()
+            self._artifact_predictions["date"] = pd.to_datetime(self._artifact_predictions["date"])
+
+        if self._validation_metrics is None and self.metrics_path.exists():
+            self._validation_metrics = json.loads(self.metrics_path.read_text())
+
+    def _rmse_for_symbol(self, symbol: str) -> float:
+        self._load_artifacts()
+        if not self._validation_metrics:
+            return 0.080856
+
+        lstm_metrics = self._validation_metrics.get("lstm", {})
+        per_ticker = lstm_metrics.get("per_ticker", {})
+        symbol_metrics = per_ticker.get(symbol.upper(), {})
+        return float(symbol_metrics.get("rmse") or lstm_metrics.get("aggregate", {}).get("rmse") or 0.080856)
+
+    def _artifact_prediction(self, symbol: str, ohlcv_data: pd.DataFrame) -> PredictionResult:
+        self._load_artifacts()
+        symbol = symbol.upper()
+
+        if self._artifact_predictions is not None:
+            rows = self._artifact_predictions[self._artifact_predictions["ticker"] == symbol]
+            if not rows.empty:
+                latest = rows.sort_values("date").iloc[-1]
+                return PredictionResult(
+                    predicted_return_5d=float(latest["predicted_return_5d"]),
+                    rmse=self._rmse_for_symbol(symbol),
+                    source="artifact_prediction_table",
+                )
+
+        if len(ohlcv_data) >= 6:
+            close = self._prepare_ohlcv(ohlcv_data)["close"]
+            naive = float(close.pct_change(5).iloc[-1])
+        else:
+            naive = 0.0
+
+        return PredictionResult(
+            predicted_return_5d=naive,
+            rmse=self._rmse_for_symbol(symbol),
+            source="naive_5d_return_fallback",
+        )
+
+    def _prepare_ohlcv(self, ohlcv_data: pd.DataFrame) -> pd.DataFrame:
+        frame = ohlcv_data.copy()
+        frame.columns = [str(column).lower() for column in frame.columns]
+
+        if "date" in frame.columns:
+            frame["date"] = pd.to_datetime(frame["date"], utc=False)
+            frame = frame.sort_values("date").set_index("date")
+        else:
+            frame.index = pd.to_datetime(frame.index, utc=False)
+            frame = frame.sort_index()
+
+        return frame
+
+    def predict_return(self, symbol: str, ohlcv_data: pd.DataFrame) -> PredictionResult:
+        self._load_model()
+        frame = self._prepare_ohlcv(ohlcv_data)
+
+        if self._model is None or self._scaler is None:
+            return self._artifact_prediction(symbol, frame)
+
+        try:
+            feature_frame = build_features(frame)
+            if len(feature_frame) < self.lookback:
+                return self._artifact_prediction(symbol, frame)
+
+            feature_columns = self._feature_columns or feature_columns_from_frame(feature_frame)
+            feature_input = align_feature_columns(feature_frame, feature_columns)
+            sequence = feature_input.tail(self.lookback).to_numpy(dtype=np.float32)
+            sequence = self._scaler.transform(sequence)
+
+            with torch.no_grad():
+                tensor = torch.tensor(sequence, dtype=torch.float32, device=self.device).unsqueeze(0)
+                predicted_return = float(self._model(tensor).cpu().item())
+
+            return PredictionResult(
+                predicted_return_5d=predicted_return,
+                rmse=self._rmse_for_symbol(symbol),
+                source="persisted_lstm_model",
+            )
+        except Exception as exc:
+            logger.warning("lstm inference failed for %s: %s", symbol, exc)
+            return self._artifact_prediction(symbol, frame)
+
+    def predict(self, symbol: str, ohlcv_data: pd.DataFrame) -> list[dict]:
+        frame = self._prepare_ohlcv(ohlcv_data)
+        result = self.predict_return(symbol, frame)
+        horizon_days = self.horizon
+
+        if frame.empty:
+            return []
+
+        last_close = float(frame["close"].iloc[-1])
+        last_date = pd.Timestamp(frame.index[-1])
+        forecast_dates = pd.bdate_range(start=last_date + pd.Timedelta(days=1), periods=horizon_days)
+
+        interval = 1.96 * result.rmse
+        forecasts: list[dict] = []
+        for step, forecast_date in enumerate(forecast_dates, start=1):
+            step_return = result.predicted_return_5d * (step / 5.0)
+            lower_return = (result.predicted_return_5d - interval) * (step / 5.0)
+            upper_return = (result.predicted_return_5d + interval) * (step / 5.0)
+
+            forecasts.append(
+                {
+                    "date": forecast_date.date(),
+                    "predicted_price": round(last_close * (1 + step_return), 4),
+                    "confidence_lower": round(last_close * (1 + lower_return), 4),
+                    "confidence_upper": round(last_close * (1 + upper_return), 4),
+                }
+            )
+
+        return forecasts
