@@ -29,6 +29,9 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 
+# suppress httpx request logs — they leak full URLs including API keys
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
 
 app = FastAPI(
     title="Portfolio & Market Insight Platform",
