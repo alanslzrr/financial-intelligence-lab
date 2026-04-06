@@ -8,7 +8,7 @@ celery_app = Celery(
     include=[
         "app.tasks.sentiment",
         "app.tasks.prediction",
-        "app.tasks.ocr",
+        "app.tasks.vision",
         "app.tasks.rebalancing",
         "app.tasks.ingestion",
     ],
@@ -34,7 +34,7 @@ celery_app.conf.update(
     task_routes={
         "app.tasks.sentiment.*": {"queue": "ml"},
         "app.tasks.prediction.*": {"queue": "ml"},
-        "app.tasks.ocr.*": {"queue": "ml"},
+        "app.tasks.vision.*": {"queue": "ml"},
         "app.tasks.rebalancing.*": {"queue": "default"},
         "app.tasks.ingestion.*": {"queue": "ingestion"},
     },
