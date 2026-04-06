@@ -45,6 +45,7 @@ class PredictionReturnResponse(BaseModel):
     confidence_lower: float | None = None
     confidence_upper: float | None = None
     rmse: float | None = None
+    mae: float | None = None
     source: str | None = None
 
     model_config = {"protected_namespaces": ()}
