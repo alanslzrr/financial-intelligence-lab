@@ -2,19 +2,27 @@
 
 import * as React from "react"
 import { toast } from "sonner"
-import { TrendingUp } from "lucide-react"
+import { TrendingUp, Info } from "lucide-react"
 import { ApiError } from "@/lib/api-client"
 import { usePrediction } from "@/hooks/use-prediction"
 import { PageHeader } from "@/components/shared/page-header"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ErrorAlert } from "@/components/shared/error-alert"
-import { StatCard } from "@/components/shared/stat-card"
 import { ForecastChart } from "@/components/prediction/forecast-chart"
+import { ForecastTable } from "@/components/prediction/forecast-table"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from "@/components/ui/tooltip"
 import {
   Select,
   SelectContent,
@@ -22,6 +30,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+
+function metricColor(value: number | null, metric: "mae" | "rmse") {
+  if (value === null) return "text-muted-foreground"
+  if (metric === "rmse") {
+    if (value < 0.05) return "text-emerald-500"
+    if (value < 0.15) return "text-amber-500"
+    return "text-red-500"
+  }
+  // mae
+  if (value < 0.03) return "text-emerald-500"
+  if (value < 0.1) return "text-amber-500"
+  return "text-red-500"
+}
 
 export default function PredictionPage() {
   const [symbol, setSymbol] = React.useState("")
@@ -56,6 +77,12 @@ export default function PredictionPage() {
     )
   }
 
+  const priceRange = React.useMemo(() => {
+    if (!data?.forecasts.length) return null
+    const prices = data.forecasts.map((f) => f.predicted_price)
+    return { min: Math.min(...prices), max: Math.max(...prices) }
+  }, [data])
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -63,66 +90,74 @@ export default function PredictionPage() {
         description="Generate AI-powered price forecasts using LSTM or Transformer models."
       />
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="pred-symbol">Asset Symbol</Label>
-            <Input
-              id="pred-symbol"
-              placeholder="e.g. AAPL"
-              value={symbol}
-              onChange={(e) => setSymbol(e.target.value)}
-              className="font-mono"
-              autoComplete="off"
-            />
-          </div>
+      {/* Form Card */}
+      <Card>
+        <CardHeader className="pb-4">
+          <CardTitle className="text-sm font-medium">Forecast Parameters</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="pred-symbol">Asset Symbol</Label>
+                <Input
+                  id="pred-symbol"
+                  placeholder="e.g. AAPL"
+                  value={symbol}
+                  onChange={(e) => setSymbol(e.target.value)}
+                  className="font-mono"
+                  autoComplete="off"
+                />
+              </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="pred-horizon">Horizon (days)</Label>
-            <Select
-              value={horizon}
-              onValueChange={(val) => {
-                if (val) setHorizon(val)
-              }}
-            >
-              <SelectTrigger id="pred-horizon" className="w-full">
-                <SelectValue placeholder="Select horizon" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">7 days</SelectItem>
-                <SelectItem value="14">14 days</SelectItem>
-                <SelectItem value="30">30 days</SelectItem>
-                <SelectItem value="60">60 days</SelectItem>
-                <SelectItem value="90">90 days</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="pred-horizon">Horizon (days)</Label>
+                <Select
+                  value={horizon}
+                  onValueChange={(val) => {
+                    if (val) setHorizon(val)
+                  }}
+                >
+                  <SelectTrigger id="pred-horizon" className="w-full">
+                    <SelectValue placeholder="Select horizon" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="7">7 days</SelectItem>
+                    <SelectItem value="14">14 days</SelectItem>
+                    <SelectItem value="30">30 days</SelectItem>
+                    <SelectItem value="60">60 days</SelectItem>
+                    <SelectItem value="90">90 days</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="pred-model">Model Type</Label>
-            <Select
-              value={modelType}
-              onValueChange={(val) => {
-                if (val) setModelType(val as "lstm" | "transformer")
-              }}
-            >
-              <SelectTrigger id="pred-model" className="w-full">
-                <SelectValue placeholder="Select model" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="lstm">LSTM</SelectItem>
-                <SelectItem value="transformer">Transformer</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="pred-model">Model Type</Label>
+                <Select
+                  value={modelType}
+                  onValueChange={(val) => {
+                    if (val) setModelType(val as "lstm" | "transformer")
+                  }}
+                >
+                  <SelectTrigger id="pred-model" className="w-full">
+                    <SelectValue placeholder="Select model" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="lstm">LSTM</SelectItem>
+                    <SelectItem value="transformer">Transformer</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-        <div>
-          <Button type="submit" disabled={isPending || !symbol.trim()}>
-            {isPending ? "Predicting…" : "Generate Forecast"}
-          </Button>
-        </div>
-      </form>
+            <div className="flex justify-end">
+              <Button type="submit" disabled={isPending || !symbol.trim()}>
+                {isPending ? "Predicting..." : "Generate Forecast"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
       {isUnderDevelopment && (
         <Card>
@@ -139,40 +174,98 @@ export default function PredictionPage() {
 
       {isPending && (
         <div className="flex flex-col gap-4">
-          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-80 w-full rounded-xl" />
           <div className="grid grid-cols-2 gap-3">
-            <Skeleton className="h-20 rounded-lg" />
-            <Skeleton className="h-20 rounded-lg" />
+            <Skeleton className="h-24 rounded-lg" />
+            <Skeleton className="h-24 rounded-lg" />
           </div>
         </div>
       )}
 
       {data && !isPending && (
         <div className="flex flex-col gap-4">
+          {/* Results Card with Tabs */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {data.symbol} &mdash; {data.horizon_days}-day forecast &middot;{" "}
-                <span className="font-mono uppercase">{data.model_type}</span>
-              </CardTitle>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {data.symbol} &mdash; {data.horizon_days}-day forecast
+                </CardTitle>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant="secondary" className="font-mono uppercase text-[10px]">
+                    {data.model_type}
+                  </Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    {data.horizon_days} days
+                  </Badge>
+                  {priceRange && (
+                    <Badge variant="outline" className="font-mono text-[10px]">
+                      ${priceRange.min.toFixed(0)} &mdash; ${priceRange.max.toFixed(0)}
+                    </Badge>
+                  )}
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <ForecastChart forecasts={data.forecasts} symbol={data.symbol} />
+              <Tabs defaultValue="chart">
+                <TabsList className="mb-3">
+                  <TabsTrigger value="chart">Chart</TabsTrigger>
+                  <TabsTrigger value="data">Data</TabsTrigger>
+                </TabsList>
+                <TabsContent value="chart">
+                  <ForecastChart forecasts={data.forecasts} symbol={data.symbol} />
+                </TabsContent>
+                <TabsContent value="data">
+                  <ForecastTable forecasts={data.forecasts} />
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <StatCard
-              label="MAE"
-              value={data.mae !== null ? data.mae.toFixed(4) : "N/A"}
-              description="Mean Absolute Error"
-            />
-            <StatCard
-              label="RMSE"
-              value={data.rmse !== null ? data.rmse.toFixed(4) : "N/A"}
-              description="Root Mean Square Error"
-            />
-          </div>
+          {/* Stat Cards with Tooltips */}
+          <TooltipProvider>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm text-muted-foreground">MAE</p>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <Info className="size-3.5 text-muted-foreground/60" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Mean Absolute Error measures the average magnitude of prediction errors. Lower is better.
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                  <p className={`mt-1 text-2xl font-bold font-mono tracking-tight ${metricColor(data.mae, "mae")}`}>
+                    {data.mae !== null ? data.mae.toFixed(4) : "N/A"}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">Mean Absolute Error</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm text-muted-foreground">RMSE</p>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <Info className="size-3.5 text-muted-foreground/60" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Root Mean Square Error penalizes larger errors more heavily. Lower is better.
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                  <p className={`mt-1 text-2xl font-bold font-mono tracking-tight ${metricColor(data.rmse, "rmse")}`}>
+                    {data.rmse !== null ? data.rmse.toFixed(4) : "N/A"}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">Root Mean Square Error</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TooltipProvider>
         </div>
       )}
 
