@@ -59,6 +59,7 @@ class PredictionService:
             confidence_lower=raw_prediction.predicted_return_5d - interval,
             confidence_upper=raw_prediction.predicted_return_5d + interval,
             rmse=raw_prediction.rmse,
+            mae=raw_prediction.mae,
             source=raw_prediction.source,
         )
 
@@ -94,11 +95,14 @@ class PredictionService:
         self.db.add(record)
         self.db.commit()
 
+        # the actual horizon may be clamped by the model (LSTM → 5 days max)
+        actual_horizon = len(forecasts)
+
         return PredictionResponse(
             symbol=symbol,
             model_type=request.model_type,
-            horizon_days=request.horizon_days,
+            horizon_days=actual_horizon,
             forecasts=forecasts,
-            mae=None,
+            mae=raw_prediction_response.mae,
             rmse=raw_prediction_response.rmse,
         )
