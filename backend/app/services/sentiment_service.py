@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -10,11 +9,13 @@ from sqlalchemy.orm import Session
 
 from app.clients.news_client import NewsClient
 from app.core.paths import DATASETS_ROOT
+from app.ml.finbert_scorer import finbert_scorer
 from app.models.asset import AssetType
 from app.models.sentiment_score import SentimentScore
 from app.repositories.asset import AssetRepository
 from app.repositories.portfolio import PortfolioRepository
 from app.schemas.sentiment import NewsItem, SentimentResponse
+from app.utils.news_normalizer import normalize as normalize_news_item
 
 
 class SentimentService:
@@ -23,34 +24,9 @@ class SentimentService:
         self.news_client = NewsClient()
         self.asset_repo = AssetRepository(db) if db is not None else None
         self.portfolio_repo = PortfolioRepository(db) if db is not None else None
-        self._tokenizer = None
-        self._model = None
         self._headline_scores: pd.DataFrame | None = None
         self.news_root = DATASETS_ROOT / "news"
         self.headline_scores_path = DATASETS_ROOT / "sentiment" / "headline_scores.parquet"
-
-    def _load_model(self):
-        if self._model is None:
-            import torch
-            from transformers import BertForSequenceClassification, BertTokenizer
-
-            self._tokenizer = BertTokenizer.from_pretrained("ProsusAI/finbert")
-            self._model = BertForSequenceClassification.from_pretrained("ProsusAI/finbert")
-            self._model.eval()
-
-    def _score_text(self, text: str) -> tuple[float, str, float]:
-        import torch
-
-        self._load_model()
-        inputs = self._tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
-        with torch.no_grad():
-            logits = self._model(**inputs).logits
-        probs = torch.softmax(logits, dim=-1).squeeze()
-        label_map = {0: "positive", 1: "negative", 2: "neutral"}
-        label_idx = int(probs.argmax().item())
-        score = float((probs[0] - probs[1]).item())
-        confidence = float(probs[label_idx].item())
-        return round(score, 4), label_map[label_idx], round(confidence, 4)
 
     def _load_headline_scores(self) -> None:
         if self._headline_scores is None and self.headline_scores_path.exists():
@@ -112,26 +88,8 @@ class SentimentService:
         return []
 
     def _normalize_news_item(self, item: dict) -> dict | None:
-        headline = item.get("headline") or item.get("title")
-        if not headline:
-            return None
-
-        published_at = item.get("datetime") or item.get("published_at") or item.get("date")
-        if isinstance(published_at, (int, float)):
-            published_at = datetime.utcfromtimestamp(published_at)
-        else:
-            published_at = pd.to_datetime(published_at, utc=False, errors="coerce")
-            published_at = None if pd.isna(published_at) else published_at.to_pydatetime()
-
-        if published_at is None:
-            published_at = datetime.utcnow()
-
-        return {
-            "headline": str(headline),
-            "source": str(item.get("source") or item.get("site") or "external_news"),
-            "url": str(item.get("url") or item.get("link") or ""),
-            "published_at": published_at,
-        }
+        normalized = normalize_news_item(item, fetched_for="", fetched_via="direct")
+        return normalized.to_basic_dict() if normalized is not None else None
 
     def get_symbol_sentiment_sync(self, symbol: str, limit: int = 10) -> SentimentResponse:
         items = self._cached_items(symbol, limit=limit)
@@ -185,7 +143,7 @@ class SentimentService:
 
         scored_items: list[NewsItem] = []
         for item in normalized:
-            score, label, _confidence = self._score_text(item["headline"])
+            score, label, _confidence = finbert_scorer.score(item["headline"])
             scored_items.append(
                 NewsItem(
                     headline=item["headline"],
