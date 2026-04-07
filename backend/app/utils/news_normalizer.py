@@ -77,20 +77,29 @@ def _normalize_url(url: str) -> str:
 
 
 def _coerce_datetime(value: Any) -> datetime | None:
+    """parses any provider timestamp into a tz-aware UTC datetime.
+
+    we always return aware datetimes so downstream relevance math and
+    response serialization agree on the timezone semantics.
+    """
     if value is None or value == "":
         return None
     if isinstance(value, datetime):
-        return value
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
     if isinstance(value, (int, float)):
-        # finnhub returns unix seconds; av sometimes returns yyyymmddTHHMMSS
+        # finnhub returns unix seconds
         try:
-            return datetime.fromtimestamp(float(value), tz=timezone.utc).replace(tzinfo=None)
+            return datetime.fromtimestamp(float(value), tz=timezone.utc)
         except (OverflowError, OSError, ValueError):
             return None
-    parsed = pd.to_datetime(value, utc=False, errors="coerce")
+    # strings: try pandas with utc=True so we always land on aware datetimes
+    parsed = pd.to_datetime(value, utc=True, errors="coerce")
     if pd.isna(parsed):
         return None
-    return parsed.to_pydatetime()
+    parsed_py = parsed.to_pydatetime()
+    if parsed_py.tzinfo is None:
+        parsed_py = parsed_py.replace(tzinfo=timezone.utc)
+    return parsed_py
 
 
 def _extract_mentioned_symbols(item: dict[str, Any], raw_provider: str) -> list[str]:
@@ -154,7 +163,7 @@ def normalize(
 
     published_at = _coerce_datetime(
         item.get("datetime") or item.get("published_at") or item.get("date") or item.get("time_published")
-    ) or datetime.utcnow()
+    ) or datetime.now(timezone.utc)
 
     provider_id = item.get("id") or item.get("uuid") or item.get("guid")
     if provider_id is not None:
