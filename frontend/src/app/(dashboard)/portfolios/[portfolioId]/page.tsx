@@ -7,6 +7,7 @@ import { ArrowLeftIcon } from "lucide-react"
 import { usePortfolio } from "@/hooks/use-portfolios"
 import { AllocationPieChart } from "@/components/portfolios/allocation-pie-chart"
 import { PositionsTable } from "@/components/portfolios/positions-table"
+import { NewsRadarSection } from "@/components/portfolios/news-radar/news-radar-section"
 import { PageHeader } from "@/components/shared/page-header"
 import { StatCard } from "@/components/shared/stat-card"
 import { ErrorAlert } from "@/components/shared/error-alert"
@@ -114,6 +115,12 @@ export default function PortfolioDetailPage() {
         <AllocationPieChart assets={portfolio.assets} />
         <PositionsTable assets={portfolio.assets} />
       </div>
+
+      {/* News Radar */}
+      <NewsRadarSection
+        portfolioId={portfolioId}
+        baseCurrency={portfolio.base_currency}
+      />
     </div>
   )
 }
