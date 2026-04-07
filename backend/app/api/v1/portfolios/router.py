@@ -16,7 +16,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.middleware.dependencies import get_db, get_current_active_user
+from app.services.portfolio_news_service import PortfolioNewsService
 from app.services.portfolio_service import PortfolioService
+from app.schemas.news_radar import PortfolioNewsRadarResponse
 from app.schemas.portfolio import (
     PortfolioCreate,
     PortfolioUpdate,
@@ -248,3 +250,42 @@ def delete_portfolio(
 
     portfolio_service.delete_portfolio(portfolio_id)
     return None
+
+
+@router.get("/{portfolio_id}/news-radar", response_model=PortfolioNewsRadarResponse)
+async def get_portfolio_news_radar(
+    portfolio_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
+):
+    """
+    portfolio news radar: live-first feed of recent news ranked by exposure.
+
+    behaviour:
+    - direct news per held ticker (top-N by weight, capped to bound API usage)
+    - sector expansion via peer tickers from the same sector that the user
+      does not hold (capped to the top sectors by weight)
+    - finbert sentiment scoring in a single batch pass
+    - relevance ranking that combines exposure, recency, directness,
+      sentiment intensity and sector weight
+
+    validations:
+    - portfolio must exist
+    - portfolio must belong to the authenticated user
+    """
+    portfolio_service = PortfolioService(db)
+    portfolio = portfolio_service.get_portfolio(portfolio_id)
+    if not portfolio:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="portfolio no encontrado"
+        )
+
+    if portfolio.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="no tienes permiso para ver este portfolio"
+        )
+
+    news_service = PortfolioNewsService(db)
+    return await news_service.build_radar(portfolio_id)
