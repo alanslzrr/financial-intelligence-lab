@@ -58,6 +58,20 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
     (f) => f.confidence_lower !== null && f.confidence_upper !== null
   )
 
+  // compute tight Y-axis domain from all price values with padding
+  const allValues = forecasts.flatMap((f) => [
+    f.predicted_price,
+    ...(f.confidence_lower !== null ? [f.confidence_lower] : []),
+    ...(f.confidence_upper !== null ? [f.confidence_upper] : []),
+  ])
+  const minVal = Math.min(...allValues)
+  const maxVal = Math.max(...allValues)
+  const padding = (maxVal - minVal) * 0.15 || maxVal * 0.02
+  const yDomain: [number, number] = [
+    Math.floor((minVal - padding) * 100) / 100,
+    Math.ceil((maxVal + padding) * 100) / 100,
+  ]
+
   return (
     <ChartContainer config={chartConfig} className="h-80 w-full">
       <ComposedChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 8 }}>
@@ -75,11 +89,12 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
           axisLine={false}
         />
         <YAxis
+          domain={yDomain}
           tick={{ fontSize: 11, fontFamily: "var(--font-mono)" }}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(v: number) => `$${v.toFixed(0)}`}
-          width={56}
+          tickFormatter={(v: number) => `$${v.toFixed(2)}`}
+          width={64}
         />
         <ChartTooltip
           content={
