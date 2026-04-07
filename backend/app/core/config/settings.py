@@ -2,8 +2,14 @@
 app configuration using pydantic settings.
 we load all env variables and config values here.
 """
+from pathlib import Path
 from typing import List
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+CONFIG_ENV = REPO_ROOT / "config" / ".env"
 
 
 class Settings(BaseSettings):
@@ -63,9 +69,13 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"  # current environment: development, production, testing
     
     model_config = SettingsConfigDict(
-        env_file="../config/.env",  # path to the .env file
+        # Single canonical backend env file. Using an absolute path makes config
+        # loading independent of the current working directory while still
+        # allowing real process env vars to override values in deployment.
+        env_file=str(CONFIG_ENV),
         env_file_encoding="utf-8",
-        case_sensitive=True
+        env_ignore_empty=True,
+        case_sensitive=True,
     )
     
     @property

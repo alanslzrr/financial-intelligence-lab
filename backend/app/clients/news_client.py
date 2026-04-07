@@ -1,7 +1,9 @@
 """http client for fetching financial news from finnhub and alpha vantage."""
-import os
-import httpx
 from datetime import datetime, timedelta
+
+import httpx
+
+from app.core.config.settings import settings
 
 
 FINNHUB_BASE = "https://finnhub.io/api/v1"
@@ -10,8 +12,11 @@ AV_BASE = "https://www.alphavantage.co/query"
 
 class NewsClient:
     def __init__(self):
-        self.finnhub_key = os.getenv("FINNHUB_API_KEY")
-        self.av_key = os.getenv("ALPHA_VANTAGE_API_KEY")
+        # Configuration resolution belongs to the central settings object.
+        # BaseSettings already merges real process env vars with config/.env, so
+        # clients should not reimplement their own fallback chain with os.getenv.
+        self.finnhub_key = settings.FINNHUB_API_KEY
+        self.av_key = settings.ALPHA_VANTAGE_API_KEY
 
     async def get_company_news_finnhub(
         self, symbol: str, days_back: int = 7
