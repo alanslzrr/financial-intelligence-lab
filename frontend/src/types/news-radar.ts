@@ -14,6 +14,8 @@ export interface NewsRadarItem {
   tags: string[]
 }
 
+// I keep both tracked and total counts because the backend may cap how much of
+// a large portfolio it actively scans, and the UI needs to show that honestly.
 export interface PortfolioNewsSummary {
   portfolio_value: string
   total_positions: number
@@ -26,6 +28,8 @@ export interface PortfolioNewsSummary {
   most_impacted_sector_score: number | null
 }
 
+// I split "degraded" from "unavailable" so the UI can tell "partial live
+// data" from "the provider did not work at all".
 export type NewsRadarSourceStatus = "ok" | "degraded" | "unavailable"
 
 export interface PortfolioNewsRadarResponse {

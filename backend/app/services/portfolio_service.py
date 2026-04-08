@@ -181,7 +181,7 @@ class PortfolioService:
                     operation.asset_symbol,
                     new_quantity,
                     new_avg_price,
-                    operation.price  # use operation price as current_price
+                    operation.price  # seed current_price with the trade price until market data refreshes it
                 )
             else:
                 # create new position

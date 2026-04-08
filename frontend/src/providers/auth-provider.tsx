@@ -57,7 +57,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  // On mount: if tokens exist in localStorage, hydrate user from the API.
+  // On mount I only try to hydrate when at least one token exists, but the
+  // actual profile fetch still needs an access token to succeed.
   React.useEffect(() => {
     const token = getAccessToken()
     const refresh = getRefreshToken()

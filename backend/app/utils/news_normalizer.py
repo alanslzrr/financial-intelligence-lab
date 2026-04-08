@@ -1,8 +1,8 @@
 """normalizer for raw news payloads from finnhub / alpha vantage / json caches.
 
-unlike the legacy normalizer in sentiment_service.py (which only kept
-headline/source/url/published_at), this one preserves enriched metadata
-needed by the portfolio news radar:
+Keep more context than the legacy sentiment normalizer because the radar has
+to explain why a headline matters, not just display it. That is why I preserve
+metadata needed for:
 - provider_id for fine-grained dedupe
 - mentioned_symbols for direct/sector tag promotion
 - summary and raw payload for downstream debugging
@@ -79,8 +79,8 @@ def _normalize_url(url: str) -> str:
 def _coerce_datetime(value: Any) -> datetime | None:
     """parses any provider timestamp into a tz-aware UTC datetime.
 
-    we always return aware datetimes so downstream relevance math and
-    response serialization agree on the timezone semantics.
+    Normalize everything to aware UTC because recency is part of the ranking,
+    and naive timestamps are an easy way to silently lie about freshness.
     """
     if value is None or value == "":
         return None
@@ -155,7 +155,8 @@ def normalize(
 ) -> NormalizedNewsItem | None:
     """converts a raw provider item into a NormalizedNewsItem.
 
-    returns None if the payload lacks a usable headline.
+    Only discard payloads that cannot produce a meaningful headline; the rest
+    should survive with enough context for scoring, tagging, and debugging.
     """
     headline = item.get("headline") or item.get("title")
     if not headline:

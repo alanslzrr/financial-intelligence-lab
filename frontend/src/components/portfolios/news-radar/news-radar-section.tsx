@@ -66,6 +66,8 @@ export function NewsRadarSection({
             baseCurrency={baseCurrency}
           />
 
+          {/* Keep "source unavailable" separate from "no news" so this state
+              never implies the feed worked and simply found nothing. */}
           {data.source_status === "unavailable" &&
           data.top_alerts.length === 0 ? (
             <EmptyState

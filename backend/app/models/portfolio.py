@@ -122,7 +122,7 @@ class PortfolioAsset(Base):
         asset_symbol: asset symbol (AAPL, BTC, etc)
         quantity: number of units of the asset
         average_price: average acquisition price
-        current_price: latest known market price
+        current_price: latest stored reference price for the position
     """
     __tablename__ = "portfolio_assets"
     
@@ -139,7 +139,7 @@ class PortfolioAsset(Base):
     # position data
     quantity = Column(Numeric(20, 8), nullable=False)  # 8 decimals for crypto (BTC has 8 decimals)
     average_price = Column(Numeric(15, 2), nullable=False)  # average purchase price
-    current_price = Column(Numeric(15, 2), default=0, nullable=False)  # current market price
+    current_price = Column(Numeric(15, 2), default=0, nullable=False)  # last stored reference price (operation seed or later market refresh)
     
     # timestamps
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

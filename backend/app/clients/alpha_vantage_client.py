@@ -24,9 +24,8 @@ class AlphaVantageClient:
     """
     client to interact with the alpha vantage api.
 
-    alpha vantage gives us free market data with rate limiting:
-    - free tier: 25 requests/day, 5 requests/minute
-    - we should cache results so we dont hit the limits
+    alpha vantage gives us market data behind tight rate limits.
+    caching happens one layer above this client, inside the market service.
 
     main endpoints we use:
     - GLOBAL_QUOTE: current price of an asset
@@ -73,7 +72,7 @@ class AlphaVantageClient:
         if not self.api_key:
             raise ValueError(
                 "alpha vantage api key no configurada. "
-                "configura ALPHA_VANTAGE_API_KEY en .env"
+                "configura ALPHA_VANTAGE_API_KEY en config/.env"
             )
 
         # add api key to the params

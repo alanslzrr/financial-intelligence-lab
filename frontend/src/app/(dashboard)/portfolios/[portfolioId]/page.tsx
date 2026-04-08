@@ -117,6 +117,8 @@ export default function PortfolioDetailPage() {
       </div>
 
       {/* News Radar */}
+      {/* I pass the portfolio currency down so the radar can format the stored
+          portfolio value consistently even if the live news feed is degraded. */}
       <NewsRadarSection
         portfolioId={portfolioId}
         baseCurrency={portfolio.base_currency}

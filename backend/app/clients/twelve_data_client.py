@@ -25,8 +25,8 @@ class TwelveDataClient:
     """
     client for twelve data api.
 
-    free tier: 800 credits/day, 8 credits/minute.
-    each api call costs 1 credit.
+    twelve data is our market-data fallback when the primary provider is
+    unavailable or rate-limited.
 
     we implement the same three methods as alpha vantage:
     - get_quote: current price
@@ -49,7 +49,7 @@ class TwelveDataClient:
 
     def _request(self, endpoint: str, params: Dict[str, str]) -> Dict[str, Any]:
         if not self.api_key:
-            raise ValueError("TWELVE_DATA_API_KEY not configured in .env")
+            raise ValueError("TWELVE_DATA_API_KEY not configured in config/")
 
         params["apikey"] = self.api_key
         url = f"{self.BASE_URL}/{endpoint}"

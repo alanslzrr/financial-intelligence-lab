@@ -2,14 +2,14 @@
 
 design notes
 ------------
-- live-first: news always come from NewsClient, never from the parquet cache
-  used by the research-oriented SentimentService.
+- I keep this service live-first on purpose: news always come from NewsClient,
+  never from the parquet cache used by the research-oriented SentimentService.
 - shared scoring: FinBERT runs through finbert_scorer.score_batch in a single
   forward pass for all collected headlines.
-- exposure: position weights use the same fallback pattern as
-  RebalancingAgent.perceive (db price first, latest OHLCV close otherwise),
-  with explicit detection of stale prices so the response can flag exposures
-  that are computed against days-old data.
+- exposure: position weights intentionally prefer the latest OHLCV close when
+  it exists, and only fall back to stored DB price if market data is missing.
+  that lets the response be honest about freshness instead of pretending the
+  stored position price is a live market observation.
 - sector expansion: peers come from SectorResolver.full_map() — known tickers
   in the same sector that the user does NOT hold. each peer is fetched
   independently so the resulting items still carry a real ticker.
@@ -116,6 +116,12 @@ class _RadarBuildContext:
 
 
 class PortfolioNewsService:
+    """This are the operational portfolio radar, not the research sentiment view.
+
+    The critical job here is to turn live news into something the user can
+    trust: fetch it, score it, rank it, and be explicit when the source degrades.
+    """
+
     def __init__(self, db: Session) -> None:
         self.db = db
         self.portfolio_repo = PortfolioRepository(db)
@@ -290,9 +296,9 @@ class PortfolioNewsService:
     def _compute_weights(self, portfolio) -> tuple[list[PositionWithExposure], Decimal]:
         """mirrors the price fallback used by RebalancingAgent.perceive.
 
-        critical: `current_price` on PortfolioAsset has no embedded timestamp —
-        it may have been written when the user recorded an operation months
-        ago. we therefore NEVER trust it as a source of freshness:
+        I treat `current_price` as a usable number but not as trustworthy
+        freshness metadata. The ranking is only as honest as the timestamp
+        behind the market observation:
         - if OHLCV is available, `price_age_days` reflects the OHLCV last row,
           regardless of which numeric value we picked for weighting;
         - if OHLCV is unavailable and we fall back to `current_price`, age is
@@ -548,6 +554,11 @@ class PortfolioNewsService:
 
     @staticmethod
     def _compute_source_status(ctx: _RadarBuildContext) -> SourceStatus:
+        """I separate "source unavailable" from "partial outage" deliberately.
+
+        That distinction matters because "there is no news" and "the feed is
+        broken" look identical unless I classify them explicitly here.
+        """
         if ctx.fetch_attempts == 0:
             return "ok"
         # only "unavailable" if EVERY attempted fetch was rejected for config
