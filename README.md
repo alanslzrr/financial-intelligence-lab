@@ -1,154 +1,147 @@
 # Financial Intelligence Lab
 
-The goal of this project is to build an investment portfolio management platform that integrates four AI modules: sentiment analysis, price prediction, document extraction and portfolio rebalancing. Each module works independently but they all feed into the same decision pipeline, so we can measure which signals actually improve portfolio performance through ablation experiments.
+For this project, I decided to focus on how AI could enter a financial workflow in a way that was not only analytical, but also useful for portfolio decisions.
 
-## What we are building
+I started by reading recent research on AI, LLMs, and financial prediction systems. A pattern that appeared again and again was that many papers reported interesting signals, but still left clear gaps between analysis and action. Some systems were strong at sentiment, others at forecasting, others at portfolio optimization, but they were usually studied as separate pieces.
 
-- **Sentiment Analysis** -- FinBERT scores on financial news per asset
-- **Price Prediction** -- LSTM/TFT forecasts with confidence intervals
-- **Document Extraction** -- OCR pipeline for financial documents (invoices, statements)
-- **Portfolio Rebalancing** -- Intelligent agent (perceive, reason, act) with CSP solver
-- **Ablation Experiment** -- Measure each module's real contribution to portfolio returns
+From there, I decided that the project should focus on trying to close some of those gaps with the tools and methods I saw during the courses. The first goal was to test those ideas in notebooks in a controlled way. The second goal, if the work reached a good enough point, was to move the useful parts into a more usable FastAPI application and see how they behaved in a product oriented setting.
 
----
+## Overview
 
-## Architecture
+This repository has two connected layers.
 
-Once we configured our infrastructure and defined the backbone of the project, we proceed with the implementation. The idea behind the architecture is simple: we separate everything into layers so each part does one thing and we never have to rewrite code when we add a new AI module. The API receives requests, the service layer handles the business logic, and the repository layer talks to the database. For anything that takes time (running FinBERT, training an LSTM, processing a document with OCR), we send it to Celery through Redis so the API never blocks. Every AI module writes its results to its own table but they all connect back to a central `financial_events` table, which is the spine of the whole system. We chose this event-centric approach because it lets us track what triggered each signal and later run ablation experiments to measure which module actually contributes to better portfolio decisions.
+The first one is the research layer. It lives in the notebooks and is where I define the experiment setup, build the signals, compare baselines, and measure what seems useful and what does not.
 
-```
-Request --> API Router --> Service --> Repository --> PostgreSQL
-                |
-        Celery Task (async) --> Redis Broker --> Worker (ml/default/ingestion)
-```
+The second one is the application layer. It lives in the backend and frontend and is where I try to bring the validated logic into a structure that looks more like a real product.
 
-- **API Layer** (`app/api/v1/`): Versioned REST endpoints grouped by domain
-- **Service Layer** (`app/services/`): Orchestration and business rules
-- **Repository Layer** (`app/repositories/`): Data access with SQLAlchemy
-- **Models** (`app/models/`): ORM models with UUID primary keys and Decimal for money
-- **Schemas** (`app/schemas/`): Pydantic validation for requests and responses
-- **Tasks** (`app/tasks/`): Celery tasks split into three queues -- `ml` for heavy models, `default` for rebalancing, `ingestion` for data downloads
-- **ML / Vision / Agents** (`app/ml/`, `app/vision/`, `app/agents/`): The actual AI logic
+Because of that, I do not treat the notebooks and the app as the same thing. The notebooks are the controlled environment. The FastAPI app is the product oriented layer that grows from those results.
 
----
+## How I Framed the Project
 
-## Stack
+The main idea of the repository is:
 
-- **Backend:** Python 3.11, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, Pydantic 2
-- **Task Queue:** Celery 5.4 with Redis as broker and result backend
-- **Auth:** JWT access + refresh tokens, bcrypt
-- **AI Modules:** FinBERT (sentiment), LSTM (prediction), PaddleOCR/Tesseract (documents), OR-Tools (rebalancing)
-- **Data Sources:** Alpha Vantage, Finnhub, FRED, OpenAI
-- **Frontend:** Next.js
+I wanted to study whether different financial signals could be combined into one portfolio decision pipeline instead of being evaluated only in isolation.
 
----
+I also wanted portfolio decisions to be grounded in formal constraints, not only in soft recommendations or descriptive outputs.
 
-## Database
+So the project gradually took this shape.
 
-The core tables (`users`, `portfolios`, `assets`, `operations`, `analyses`) were already in place. We added six new tables for the AI modules:
+1. Build the data and experiment setup
+2. Evaluate sentiment and prediction signals in notebooks
+3. Connect those signals to portfolio optimization and rebalancing
+4. Measure the integrated pipeline with an ablation experiment
+5. Bring the useful parts into a FastAPI based application
 
-| Table | What it stores |
-|-------|---------------|
-| `financial_events` | Central event log -- every signal, upload or trigger creates an event here |
-| `sentiment_scores` | FinBERT scores linked to an asset and optionally to an event |
-| `predictions` | LSTM/TFT price forecasts with model name, horizon and confidence |
-| `rebalancing_recommendations` | Recommended weights, trades, constraints and Sharpe comparison |
-| `document_extractions` | OCR results with processing status and extraction metrics |
-| `task_tracking` | Celery task status visible from the API without depending on Redis |
+## Repository Strategy
 
----
+I organized the repository by role.
+
+- `notebooks/` contains the experimental workflow
+- `backend/` contains the FastAPI services and product logic
+- `frontend/` contains the dashboard and user flows
+- `resources/` stores cached datasets, figures, and experiment outputs
+
+This structure helps me keep a clear separation between research work and application work.
+
+In the notebooks, I can control the protocol, the baselines, the metrics, and the saved outputs.
+
+In the application layer, I can expose those ideas through services, tasks, and user facing flows without pretending that the app itself is the whole experiment.
+
+## Notebook Roadmap
+
+The notebooks are the main research path of the project.
+
+| Notebook | Purpose | Main output | Status |
+|---|---|---|---|
+| `00_data_ingestion.ipynb` | Build the experiment universe and collect public data | Prices, news, macro data, metadata | Complete |
+| `01_sentiment_exploration.ipynb` | Evaluate FinBERT sentiment as a possible portfolio signal | Aggregated sentiment series and validation metrics | Complete |
+| `02_price_prediction.ipynb` | Train and test per ticker return prediction models | Forecast outputs and benchmark comparisons | Complete |
+| `03_portfolio_optimization.ipynb` | Build the optimizer with GA and CP SAT repair | Rebalancing outputs and portfolio metrics | Complete |
+| `04_volatility_prediction.ipynb` | Explore the visual module through volatility forecasting | Volatility forecasts and baseline comparison | Complete |
+| `05_ablation_experiment.ipynb` | Measure the integrated system with statistical testing | Bootstrap results, final comparisons, figures | Complete |
+
+In practice, the notebooks are where the project becomes concrete. They let me move from a general idea about AI in finance to a sequence of experiments with saved outputs and comparable results.
+
+## From Research to Product
+
+I did not want to begin from the API and only later ask whether the logic made sense. I preferred to work in the opposite direction.
+
+First, I used notebooks to test ideas, compare alternatives, and save outputs. After that, I moved the parts that looked useful into a FastAPI backend and a frontend demo.
+
+That is why I read the backend as a productized layer of the notebook work, not as the source of the research claims.
+
+### What is already exposed in the backend
+
+- Sentiment analysis
+- Price prediction
+- Rebalancing logic
+- Portfolio analysis
+- Volatility runtime
+- Auth, portfolios, operations, and market data
+
+## Current Product Surface
+
+The application layer is there to make the project easier to inspect and demonstrate.
+
+| Area | Status | Notes |
+|---|---|---|
+| Auth | Active | Register, login, refresh, logout |
+| Users | Active | Profile and account flows |
+| Portfolios | Active | CRUD and portfolio detail |
+| Operations | Active | Operation tracking |
+| Market data | Active | Search and pricing |
+| Sentiment | Active | Symbol and portfolio sentiment |
+| Prediction | Active | Forecast runtime used by the app |
+| Rebalancing | Active | Constrained rebalancing plans |
+| Analysis | Active | AI assisted summaries |
+| Volatility | Experimental | Runtime exists in backend, but it is not part of the main demo flow |
+| Documents | Legacy | Placeholder route, not an active module |
+
+## Tech Stack
+
+| Layer | Tools |
+|---|---|
+| Backend | Python 3.11, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Pydantic |
+| Frontend | Next.js, React Query, shadcn, Recharts |
+| ML and optimization | FinBERT, LSTM, OR Tools, ViT, CWT |
+| Task queue | Celery, Redis |
+| Data sources | yfinance, FNSPID, FRED, Alpha Vantage, Finnhub |
+
 
 ## Getting Started
 
-We need PostgreSQL and Redis running. The easiest way is with Docker Compose. For environment variables and API keys, check `config/README.md`.
+Start the core services
 
 ```bash
-# start database and redis
 docker compose up -d db redis
+```
 
-# install backend dependencies
+Run the backend
+
+```bash
 cd backend
 pip install -r requirements.txt
-
-# run the database migration
 alembic upgrade head
-
-# start the API
 uvicorn main:app --reload
+```
 
-# in another terminal, start the celery worker
+Run the worker in another terminal
+
+```bash
+cd backend
 celery -A app.core.celery_app:celery_app worker -Q default,ml,ingestion -l info
 ```
 
-Or if you want everything at once:
+If you want the full stack
 
 ```bash
 docker compose up -d
 ```
 
-This starts PostgreSQL, Redis, the API, three Celery workers and Flower for monitoring at `http://localhost:5555`.
+## Notes on Scope
 
----
+This repository includes both the research path and the application path.
 
-## API
+Because of that, not every notebook result appears as a finished user facing feature, and not every backend route should be read as a final research claim.
 
-Interactive docs at `http://localhost:8000/docs`
-
-| Domain | Key endpoints |
-|--------|---------------|
-| Auth | register, login, refresh, logout |
-| Users | profile, password change |
-| Portfolios | CRUD, positions |
-| Operations | buy, sell, history, stats |
-| Market | asset search, current/historical prices |
-| Analysis | AI analysis per asset or portfolio |
-| Sentiment | sentiment scores per symbol or portfolio |
-| Prediction | price forecasting per symbol |
-| Rebalancing | portfolio rebalancing recommendations |
-| Documents | upload and OCR extraction |
-| Tasks | check status of any async task by task_id |
-
----
-
-## Notebooks
-
-We use the `notebooks/` folder to experiment with each AI module before integrating it into the backend:
-
-1. `01_sentiment_exploration.ipynb` -- FinBERT sentiment analysis
-2. `02_agent_rebalancing.ipynb` -- Rebalancing agent demo
-3. `03_price_prediction.ipynb` -- LSTM price prediction
-4. `04_portfolio_optimization.ipynb` -- Portfolio optimization
-5. `05_ocr_documents.ipynb` -- OCR document processing
-6. `06_integration_demo.ipynb` -- End-to-end integration
-
-Notebooks have their own `requirements.txt` with the ML dependencies.
-
----
-
-## Project Structure
-
-```
-financial-intelligence-lab/
-├── backend/
-│   ├── main.py
-│   ├── alembic/              # database migrations
-│   ├── app/
-│   │   ├── api/v1/           # routers by domain
-│   │   ├── services/         # business logic
-│   │   ├── repositories/     # data access
-│   │   ├── models/           # SQLAlchemy ORM
-│   │   ├── schemas/          # Pydantic validation
-│   │   ├── tasks/            # Celery async tasks
-│   │   ├── clients/          # external API wrappers
-│   │   ├── ml/               # ML models (LSTM, optimizer)
-│   │   ├── vision/           # OCR engine
-│   │   ├── agents/           # rebalancing agent
-│   │   └── core/             # config, database, security, celery
-│   └── requirements.txt
-├── frontend/                 # Next.js dashboard
-├── notebooks/                # experimentation notebooks
-├── resources/datasets/       # downloaded data (prices, news, macro)
-├── ml_models/                # trained model files
-├── config/                   # environment variables and API keys
-└── docker-compose.yml        # full stack orchestration
-```
+What I try to keep consistent here is the direction of the work. First, use notebooks to understand what is worth keeping. Then, move those useful parts into an application architecture that is easier to use, inspect, and present.
