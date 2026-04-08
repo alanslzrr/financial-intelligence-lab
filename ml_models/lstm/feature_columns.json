@@ -14,12 +14,12 @@
   "atr_14",
   "atr_14_pct",
   "obv_slope",
-  "macro_dff",
-  "macro_dgs10",
-  "macro_dgs2",
-  "macro_vixcls",
-  "macro_dtwexbgs",
-  "macro_cpiaucsl",
-  "macro_unrate",
-  "macro_t10y2y"
+  "macro_DFF",
+  "macro_DGS10",
+  "macro_DGS2",
+  "macro_VIXCLS",
+  "macro_DTWEXBGS",
+  "macro_CPIAUCSL",
+  "macro_UNRATE",
+  "macro_T10Y2Y"
 ]
