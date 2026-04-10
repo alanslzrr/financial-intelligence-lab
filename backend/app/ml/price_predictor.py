@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -238,22 +239,20 @@ class PricePredictor:
         last_date = pd.Timestamp(frame.index[-1])
         forecast_dates = pd.bdate_range(start=last_date + pd.Timedelta(days=1), periods=horizon_days)
 
-        # fixed confidence interval based on RMSE (not expanding with time)
-        interval = 1.96 * result.rmse
-
         forecasts: list[dict] = []
         for step, forecast_date in enumerate(forecast_dates, start=1):
-            # linear interpolation of the 5-day return across the horizon
-            step_return = result.predicted_return_5d * (step / LSTM_MAX_HORIZON)
+            # geometric interpolation of the 5-day return (compound returns)
+            step_return = (1 + result.predicted_return_5d) ** (step / LSTM_MAX_HORIZON) - 1
             predicted_price = last_close * (1 + step_return)
 
-            # confidence band: fixed ± interval applied to the predicted price
+            # confidence band: grows with sqrt(t) to reflect increasing uncertainty
+            interval_t = 1.96 * result.rmse * math.sqrt(step / LSTM_MAX_HORIZON)
             forecasts.append(
                 {
                     "date": forecast_date.date(),
                     "predicted_price": round(predicted_price, 4),
-                    "confidence_lower": round(predicted_price * (1 - interval), 4),
-                    "confidence_upper": round(predicted_price * (1 + interval), 4),
+                    "confidence_lower": round(predicted_price * (1 - interval_t), 4),
+                    "confidence_upper": round(predicted_price * (1 + interval_t), 4),
                 }
             )
 
