@@ -51,13 +51,40 @@ class RebalancingService:
         self.db.add(recommendation)
         self.db.commit()
 
+        # determine which signals contributed
+        signals = optimization.get("signals", {})
+        active_signals = ["technical"]
+        if any(v != 0.0 for v in (signals.get("sentiment", {}) or {}).values()):
+            active_signals.append("sentiment")
+        if any(v != 0.0 for v in (signals.get("prediction", {}) or {}).values()):
+            active_signals.append("prediction")
+
+        sharpe_before = optimization.get("current_sharpe_ratio")
+        sharpe_after = optimization.get("sharpe_ratio")
+        constraints_ok = optimization.get("all_constraints_satisfied", True)
+
+        # build dynamic reasoning
+        signal_text = ", ".join(active_signals)
+        parts = ["Optimization objective: maximize Sharpe ratio."]
+        parts.append(f"Signals used: {signal_text}.")
+        if sharpe_before is not None and sharpe_after is not None:
+            direction = "improves" if sharpe_after > sharpe_before else "decreases"
+            parts.append(
+                f"Sharpe ratio {direction} from {sharpe_before:.3f} to {sharpe_after:.3f}."
+            )
+        if not constraints_ok:
+            parts.append("Some constraints could not be fully satisfied.")
+        reasoning = " ".join(parts)
+
         return RebalancingResponse(
             portfolio_id=portfolio_id,
             actions=[RebalancingAction(**action) for action in serialized_actions],
             expected_return=optimization["expected_annual_return"],
             expected_risk=optimization["expected_annual_volatility"],
-            reasoning=(
-                "Target weights were generated with the GA + CP-SAT pipeline using "
-                "technical momentum plus the available sentiment and price signals."
-            ),
+            sharpe_before=sharpe_before,
+            sharpe_after=sharpe_after,
+            signals_used=active_signals,
+            all_constraints_satisfied=constraints_ok,
+            objective="sharpe",
+            reasoning=reasoning,
         )
