@@ -98,10 +98,18 @@ class PredictionService:
         # the actual horizon may be clamped by the model (LSTM → 5 days max)
         actual_horizon = len(forecasts)
 
+        # extract last close from OHLCV for the current_price field
+        prepared = ohlcv_frame.copy()
+        prepared.columns = [str(c).lower() for c in prepared.columns]
+        if "date" in prepared.columns:
+            prepared = prepared.sort_values("date")
+        current_price = float(prepared["close"].iloc[-1]) if not prepared.empty else None
+
         return PredictionResponse(
             symbol=symbol,
             model_type=request.model_type,
             horizon_days=actual_horizon,
+            current_price=current_price,
             forecasts=forecasts,
             mae=raw_prediction_response.mae,
             rmse=raw_prediction_response.rmse,
