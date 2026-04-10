@@ -23,5 +23,10 @@ export interface RebalancingResponse {
   actions: RebalancingAction[]
   expected_return: number | null
   expected_risk: number | null
+  sharpe_before: number | null
+  sharpe_after: number | null
+  signals_used: string[]
+  all_constraints_satisfied: boolean
+  objective: string
   reasoning: string | null
 }

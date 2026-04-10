@@ -1,7 +1,7 @@
 export interface PredictionRequest {
   symbol: string
   horizon_days: number
-  model_type: "lstm" | "transformer"
+  model_type: "lstm"
 }
 
 export interface PriceForecast {
@@ -15,6 +15,7 @@ export interface PredictionResponse {
   symbol: string
   model_type: string
   horizon_days: number
+  current_price: number | null
   forecasts: PriceForecast[]
   mae: number | null
   rmse: number | null
