@@ -27,8 +27,6 @@ import type { OptimizationRequest } from "@/types"
 
 export default function OptimizationPage() {
   const [portfolioId, setPortfolioId] = React.useState("")
-  const [algorithm, setAlgorithm] = React.useState<"genetic" | "pso">("genetic")
-  const [generations, setGenerations] = React.useState("100")
   const [riskFreeRate, setRiskFreeRate] = React.useState("0.02")
   const [objective, setObjective] = React.useState<
     "sharpe" | "min_variance" | "max_return"
@@ -47,8 +45,6 @@ export default function OptimizationPage() {
 
     const request: OptimizationRequest = {
       portfolio_id: portfolioId,
-      algorithm,
-      generations: Number(generations),
       risk_free_rate: Number(riskFreeRate),
       objective,
     }
@@ -71,7 +67,7 @@ export default function OptimizationPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Portfolio Optimization"
-        description="Optimize portfolio weights using genetic algorithms or particle swarm optimization."
+        description="Optimize portfolio weights using a genetic algorithm with constraint satisfaction."
       />
 
       <Card>
@@ -80,7 +76,7 @@ export default function OptimizationPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="flex flex-col gap-1.5">
                 <Label>Portfolio</Label>
                 {portfoliosLoading ? (
@@ -92,24 +88,6 @@ export default function OptimizationPage() {
                     onChange={setPortfolioId}
                   />
                 )}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="opt-algorithm">Algorithm</Label>
-                <Select
-                  value={algorithm}
-                  onValueChange={(val) => {
-                    if (val) setAlgorithm(val as "genetic" | "pso")
-                  }}
-                >
-                  <SelectTrigger id="opt-algorithm" className="w-full">
-                    <SelectValue placeholder="Select algorithm" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="genetic">Genetic Algorithm</SelectItem>
-                    <SelectItem value="pso">Particle Swarm (PSO)</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -125,24 +103,11 @@ export default function OptimizationPage() {
                     <SelectValue placeholder="Select objective" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="sharpe">Maximize Sharpe</SelectItem>
+                    <SelectItem value="sharpe">Maximize Sharpe Ratio</SelectItem>
                     <SelectItem value="min_variance">Minimize Variance</SelectItem>
                     <SelectItem value="max_return">Maximize Return</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="opt-generations">Generations</Label>
-                <Input
-                  id="opt-generations"
-                  type="number"
-                  min="10"
-                  max="1000"
-                  value={generations}
-                  onChange={(e) => setGenerations(e.target.value)}
-                  className="font-mono"
-                />
               </div>
 
               <div className="flex flex-col gap-1.5">

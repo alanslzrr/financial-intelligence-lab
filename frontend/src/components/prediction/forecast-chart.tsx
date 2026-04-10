@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
+  ReferenceLine,
 } from "recharts"
 import {
   ChartContainer,
@@ -19,6 +20,7 @@ import type { PriceForecast } from "@/types"
 interface ForecastChartProps {
   forecasts: PriceForecast[]
   symbol: string
+  currentPrice?: number | null
 }
 
 const chartConfig = {
@@ -43,7 +45,7 @@ interface ChartDataPoint {
   confidence_lower: number | null
 }
 
-export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
+export function ForecastChart({ forecasts, symbol, currentPrice }: ForecastChartProps) {
   const data: ChartDataPoint[] = forecasts.map((f) => ({
     date: new Date(f.date).toLocaleDateString(undefined, {
       month: "short",
@@ -59,11 +61,14 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
   )
 
   // compute tight Y-axis domain from all price values with padding
-  const allValues = forecasts.flatMap((f) => [
-    f.predicted_price,
-    ...(f.confidence_lower !== null ? [f.confidence_lower] : []),
-    ...(f.confidence_upper !== null ? [f.confidence_upper] : []),
-  ])
+  const allValues = [
+    ...forecasts.flatMap((f) => [
+      f.predicted_price,
+      ...(f.confidence_lower !== null ? [f.confidence_lower] : []),
+      ...(f.confidence_upper !== null ? [f.confidence_upper] : []),
+    ]),
+    ...(currentPrice != null ? [currentPrice] : []),
+  ]
   const minVal = Math.min(...allValues)
   const maxVal = Math.max(...allValues)
   const padding = (maxVal - minVal) * 0.15 || maxVal * 0.02
@@ -106,6 +111,20 @@ export function ForecastChart({ forecasts, symbol }: ForecastChartProps) {
             />
           }
         />
+        {currentPrice != null && (
+          <ReferenceLine
+            y={currentPrice}
+            stroke="var(--muted-foreground)"
+            strokeDasharray="6 3"
+            strokeOpacity={0.6}
+            label={{
+              value: `Current $${currentPrice.toFixed(2)}`,
+              position: "insideTopRight",
+              fontSize: 10,
+              fill: "var(--muted-foreground)",
+            }}
+          />
+        )}
         {hasConfidence && (
           <>
             <Line

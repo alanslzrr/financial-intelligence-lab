@@ -44,26 +44,16 @@ function metricColor(value: number | null, metric: "mae" | "rmse") {
   return "text-red-500"
 }
 
-const LSTM_HORIZONS = [
+const HORIZONS = [
   { value: "1", label: "1 day" },
   { value: "3", label: "3 days" },
   { value: "5", label: "5 days" },
 ]
 
-const ALL_HORIZONS = [
-  { value: "7", label: "7 days" },
-  { value: "14", label: "14 days" },
-  { value: "30", label: "30 days" },
-]
-
 export default function PredictionPage() {
   const [symbol, setSymbol] = React.useState("")
   const [horizon, setHorizon] = React.useState("5")
-  const [modelType, setModelType] = React.useState<"lstm" | "transformer">("lstm")
   const [isUnderDevelopment, setIsUnderDevelopment] = React.useState(false)
-
-  const isLstm = modelType === "lstm"
-  const horizonOptions = isLstm ? LSTM_HORIZONS : ALL_HORIZONS
 
   const { mutate: predict, data, isPending, error, reset } = usePrediction()
 
@@ -76,7 +66,7 @@ export default function PredictionPage() {
     setIsUnderDevelopment(false)
 
     predict(
-      { symbol: trimmed, horizon_days: Number(horizon), model_type: modelType },
+      { symbol: trimmed, horizon_days: Number(horizon), model_type: "lstm" },
       {
         onSuccess: () => {
           toast.success(`Forecast generated for ${trimmed}`)
@@ -102,7 +92,7 @@ export default function PredictionPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Price Prediction"
-        description="Generate AI-powered price forecasts using LSTM or Transformer models."
+        description="Generate price forecasts using the LSTM model trained on historical data and technical indicators."
       />
 
       {/* Form Card */}
@@ -112,7 +102,7 @@ export default function PredictionPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="pred-symbol">Asset Symbol</Label>
                 <Input
@@ -137,41 +127,16 @@ export default function PredictionPage() {
                     <SelectValue placeholder="Select horizon" />
                   </SelectTrigger>
                   <SelectContent>
-                    {horizonOptions.map((opt) => (
+                    {HORIZONS.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>
                         {opt.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                {isLstm && (
-                  <p className="text-[10px] text-muted-foreground">
-                    LSTM predicts 5-day forward returns. Max horizon: 5 days.
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="pred-model">Model Type</Label>
-                <Select
-                  value={modelType}
-                  onValueChange={(val) => {
-                    if (val) {
-                      const next = val as "lstm" | "transformer"
-                      setModelType(next)
-                      // reset horizon to default for the selected model
-                      setHorizon(next === "lstm" ? "5" : "7")
-                    }
-                  }}
-                >
-                  <SelectTrigger id="pred-model" className="w-full">
-                    <SelectValue placeholder="Select model" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="lstm">LSTM</SelectItem>
-                    <SelectItem value="transformer">Transformer</SelectItem>
-                  </SelectContent>
-                </Select>
+                <p className="text-[10px] text-muted-foreground">
+                  LSTM predicts 5-day forward returns. Max horizon: 5 days.
+                </p>
               </div>
             </div>
 
@@ -218,7 +183,7 @@ export default function PredictionPage() {
                 </CardTitle>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="secondary" className="font-mono uppercase text-[10px]">
-                    {data.model_type}
+                    LSTM
                   </Badge>
                   <Badge variant="outline" className="text-[10px]">
                     {data.horizon_days} days
@@ -238,7 +203,7 @@ export default function PredictionPage() {
                   <TabsTrigger value="data">Data</TabsTrigger>
                 </TabsList>
                 <TabsContent value="chart">
-                  <ForecastChart forecasts={data.forecasts} symbol={data.symbol} />
+                  <ForecastChart forecasts={data.forecasts} symbol={data.symbol} currentPrice={data.current_price} />
                 </TabsContent>
                 <TabsContent value="data">
                   <ForecastTable forecasts={data.forecasts} />
@@ -249,7 +214,29 @@ export default function PredictionPage() {
 
           {/* Stat Cards with Tooltips */}
           <TooltipProvider>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm text-muted-foreground">Current Price</p>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <Info className="size-3.5 text-muted-foreground/60" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        The last closing price used as the baseline for the forecast.
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
+                  <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
+                    {data.current_price !== null && data.current_price !== undefined
+                      ? `$${data.current_price.toFixed(2)}`
+                      : "N/A"}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">Last close</p>
+                </CardContent>
+              </Card>
+
               <Card>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-1.5">

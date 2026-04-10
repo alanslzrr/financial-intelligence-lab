@@ -30,7 +30,6 @@ import {
   TooltipContent,
   TooltipProvider,
 } from "@/components/ui/tooltip"
-import { Badge } from "@/components/ui/badge"
 import type { OptimizationResponse } from "@/types"
 
 interface WeightsComparisonProps {
@@ -121,11 +120,7 @@ export function WeightsComparison({ data }: WeightsComparisonProps) {
               <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
                 {data.sharpe_ratio.toFixed(3)}
               </p>
-              <div className="mt-1 flex items-center gap-1.5">
-                <Badge variant="secondary" className="font-mono uppercase text-[10px]">
-                  {data.algorithm}
-                </Badge>
-              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Risk-adjusted return</p>
             </CardContent>
           </Card>
         </div>

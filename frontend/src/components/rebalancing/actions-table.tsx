@@ -1,4 +1,4 @@
-import { Info } from "lucide-react"
+import { Info, ArrowRight, CheckCircle2, AlertTriangle } from "lucide-react"
 import {
   Table,
   TableBody,
@@ -31,16 +31,121 @@ function ActionBadge({ action }: { action: RebalancingAction["action"] }) {
   return <Badge variant="outline">Hold</Badge>
 }
 
+const SIGNAL_LABELS: Record<string, string> = {
+  technical: "Technical Momentum",
+  sentiment: "FinBERT Sentiment",
+  prediction: "LSTM Prediction",
+}
+
 export function ActionsTable({ data }: ActionsTableProps) {
   const buyCount = data.actions.filter((a) => a.action === "buy").length
   const sellCount = data.actions.filter((a) => a.action === "sell").length
   const holdCount = data.actions.filter((a) => a.action === "hold").length
 
+  const hasSharpe =
+    data.sharpe_before !== null &&
+    data.sharpe_before !== undefined &&
+    data.sharpe_after !== null &&
+    data.sharpe_after !== undefined
+
+  const sharpeImproved = hasSharpe && data.sharpe_after! > data.sharpe_before!
+
   return (
     <div className="flex flex-col gap-4">
       <TooltipProvider>
+        {/* Row 1: Sharpe + Signals + Constraints */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {/* Expected Return */}
+          {/* Sharpe Ratio Before → After */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground">Sharpe Ratio</p>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="size-3.5 text-muted-foreground/60" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Risk-adjusted return. Higher is better. Shows the improvement from current allocation to the optimized target.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              {hasSharpe ? (
+                <div className="mt-1 flex items-center gap-2">
+                  <span className="text-xl font-bold font-mono tracking-tight text-muted-foreground">
+                    {data.sharpe_before!.toFixed(3)}
+                  </span>
+                  <ArrowRight className={`size-4 ${sharpeImproved ? "text-emerald-500" : "text-red-500"}`} />
+                  <span className={`text-xl font-bold font-mono tracking-tight ${sharpeImproved ? "text-emerald-500" : "text-red-500"}`}>
+                    {data.sharpe_after!.toFixed(3)}
+                  </span>
+                </div>
+              ) : (
+                <p className="mt-1 text-2xl font-bold font-mono tracking-tight">N/A</p>
+              )}
+              <p className="mt-1 text-xs text-muted-foreground">Before → After</p>
+            </CardContent>
+          </Card>
+
+          {/* Signals Used */}
+          <Card>
+            <CardContent className="p-6">
+              <p className="text-sm text-muted-foreground">Signals Used</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {(data.signals_used ?? []).length > 0 ? (
+                  data.signals_used.map((signal) => (
+                    <Badge key={signal} variant="secondary" className="text-[10px]">
+                      {SIGNAL_LABELS[signal] ?? signal}
+                    </Badge>
+                  ))
+                ) : (
+                  <span className="text-sm text-muted-foreground">None</span>
+                )}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Factors driving the recommendation
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Constraints + Actions */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground">Actions</p>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="size-3.5 text-muted-foreground/60" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Number of trades needed to reach the optimized target allocation.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
+                {data.actions.length}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {buyCount} buy · {sellCount} sell · {holdCount} hold
+              </p>
+              <div className="mt-2 flex items-center gap-1">
+                {data.all_constraints_satisfied ? (
+                  <>
+                    <CheckCircle2 className="size-3.5 text-emerald-500" />
+                    <span className="text-[10px] text-emerald-600">All constraints satisfied</span>
+                  </>
+                ) : (
+                  <>
+                    <AlertTriangle className="size-3.5 text-amber-500" />
+                    <span className="text-[10px] text-amber-600">Some constraints relaxed</span>
+                  </>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Row 2: Expected Return + Risk */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-1.5">
@@ -63,7 +168,6 @@ export function ActionsTable({ data }: ActionsTableProps) {
             </CardContent>
           </Card>
 
-          {/* Expected Risk */}
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-1.5">
@@ -73,7 +177,7 @@ export function ActionsTable({ data }: ActionsTableProps) {
                     <Info className="size-3.5 text-muted-foreground/60" />
                   </TooltipTrigger>
                   <TooltipContent>
-                    Annualized portfolio volatility estimated using Ledoit-Wolf shrinkage covariance. Lower is less risky.
+                    Annualized portfolio volatility. Lower is less risky.
                   </TooltipContent>
                 </Tooltip>
               </div>
@@ -83,29 +187,6 @@ export function ActionsTable({ data }: ActionsTableProps) {
                   : "N/A"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">Annualized volatility</p>
-            </CardContent>
-          </Card>
-
-          {/* Actions */}
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-1.5">
-                <p className="text-sm text-muted-foreground">Actions</p>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <Info className="size-3.5 text-muted-foreground/60" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Number of trades needed to move from current weights to the optimized target allocation.
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-              <p className="mt-1 text-2xl font-bold font-mono tracking-tight">
-                {data.actions.length}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {buyCount} buy · {sellCount} sell · {holdCount} hold
-              </p>
             </CardContent>
           </Card>
         </div>
