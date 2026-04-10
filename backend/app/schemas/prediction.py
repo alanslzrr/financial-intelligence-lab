@@ -30,6 +30,7 @@ class PredictionResponse(BaseModel):
     symbol: str
     model_type: str
     horizon_days: int
+    current_price: float | None = None
     forecasts: list[PriceForecast]
     mae: float | None = None
     rmse: float | None = None

@@ -39,6 +39,11 @@ class RebalancingResponse(BaseModel):
     actions: list[RebalancingAction]
     expected_return: float | None = None
     expected_risk: float | None = None
+    sharpe_before: float | None = None
+    sharpe_after: float | None = None
+    signals_used: list[str] = []
+    all_constraints_satisfied: bool = True
+    objective: str = "sharpe"
     reasoning: str | None = None
 
 
