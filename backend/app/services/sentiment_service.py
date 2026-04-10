@@ -66,6 +66,26 @@ class SentimentService:
             )
         return items
 
+    def _score_raw_items(self, raw_items: list[dict], limit: int = 10) -> list[NewsItem]:
+        """normalize and score raw news items with FinBERT."""
+        scored: list[NewsItem] = []
+        for item in raw_items[:limit]:
+            parsed = self._normalize_news_item(item)
+            if not parsed:
+                continue
+            score, label, _confidence = finbert_scorer.score(parsed["headline"])
+            scored.append(
+                NewsItem(
+                    headline=parsed["headline"],
+                    source=parsed["source"],
+                    url=parsed["url"],
+                    published_at=parsed["published_at"],
+                    sentiment_score=score,
+                    sentiment_label=label,
+                )
+            )
+        return scored
+
     def _parse_raw_news_file(self, path: Path) -> list[dict]:
         if not path.exists():
             return []
@@ -91,8 +111,7 @@ class SentimentService:
         normalized = normalize_news_item(item, fetched_for="", fetched_via="direct")
         return normalized.to_basic_dict() if normalized is not None else None
 
-    def get_symbol_sentiment_sync(self, symbol: str, limit: int = 10) -> SentimentResponse:
-        items = self._cached_items(symbol, limit=limit)
+    def _build_response(self, symbol: str, items: list[NewsItem]) -> SentimentResponse:
         if not items:
             return SentimentResponse(
                 symbol=symbol.upper(),
@@ -101,7 +120,6 @@ class SentimentService:
                 news_count=0,
                 items=[],
             )
-
         overall_score = float(sum(item.sentiment_score or 0.0 for item in items) / max(len(items), 1))
         return SentimentResponse(
             symbol=symbol.upper(),
@@ -111,58 +129,46 @@ class SentimentService:
             items=items,
         )
 
-    async def get_symbol_sentiment(self, symbol: str, limit: int = 10) -> SentimentResponse:
-        cached = self.get_symbol_sentiment_sync(symbol, limit=limit)
-        if cached.news_count > 0:
-            return cached
+    def get_symbol_sentiment_sync(self, symbol: str, limit: int = 10) -> SentimentResponse:
+        # live-first: try Finnhub synchronously, fall back to cache
+        live_items = self.news_client.get_company_news_finnhub_sync(symbol.upper(), days_back=7)
+        if live_items:
+            scored = self._score_raw_items(live_items, limit=limit)
+            if scored:
+                return self._build_response(symbol, scored)
 
+        cached = self._cached_items(symbol, limit=limit)
+        return self._build_response(symbol, cached)
+
+    async def get_symbol_sentiment(self, symbol: str, limit: int = 10) -> SentimentResponse:
+        # live-first: try Finnhub async, then JSON files, then parquet cache
+        try:
+            live_items = await self.news_client.get_company_news_finnhub(symbol.upper(), days_back=7)
+        except Exception:
+            live_items = []
+
+        if live_items:
+            scored = self._score_raw_items(live_items, limit=limit)
+            if scored:
+                return self._build_response(symbol, scored)
+
+        # fallback: local JSON files
         candidate_files = [
             self.news_root / f"{symbol.upper()}_combined.json",
             self.news_root / f"{symbol.upper()}_news.json",
             self.news_root / f"{symbol.upper()}_finnhub.json",
             self.news_root / f"{symbol.upper()}_fnspid.json",
         ]
-
-        raw_items = []
         for path in candidate_files:
             raw_items = self._parse_raw_news_file(path)
             if raw_items:
-                break
+                scored = self._score_raw_items(raw_items, limit=limit)
+                if scored:
+                    return self._build_response(symbol, scored)
 
-        if not raw_items:
-            try:
-                raw_items = await self.news_client.get_company_news_finnhub(symbol.upper(), days_back=7)
-            except Exception:
-                raw_items = []
-
-        normalized = []
-        for item in raw_items[:limit]:
-            parsed = self._normalize_news_item(item)
-            if parsed:
-                normalized.append(parsed)
-
-        scored_items: list[NewsItem] = []
-        for item in normalized:
-            score, label, _confidence = finbert_scorer.score(item["headline"])
-            scored_items.append(
-                NewsItem(
-                    headline=item["headline"],
-                    source=item["source"],
-                    url=item["url"],
-                    published_at=item["published_at"],
-                    sentiment_score=score,
-                    sentiment_label=label,
-                )
-            )
-
-        overall_score = float(sum(item.sentiment_score or 0.0 for item in scored_items) / max(len(scored_items), 1))
-        return SentimentResponse(
-            symbol=symbol.upper(),
-            overall_score=round(overall_score, 4),
-            overall_label=self._label_for_score(overall_score),
-            news_count=len(scored_items),
-            items=scored_items,
-        )
+        # last resort: parquet cache
+        cached = self._cached_items(symbol, limit=limit)
+        return self._build_response(symbol, cached)
 
     async def get_portfolio_sentiment(self, portfolio_id) -> dict:
         if self.portfolio_repo is None:
