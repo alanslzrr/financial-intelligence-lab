@@ -178,7 +178,7 @@ class PortfolioOptimizer:
             prediction_z = np.zeros(len(symbols), dtype=float)
 
         if has_sentiment and has_prediction:
-            return 0.4 * tech_z + 0.2 * sentiment_z + 0.4 * prediction_z
+            return 0.30 * tech_z + 0.55 * sentiment_z + 0.15 * prediction_z
         if has_sentiment:
             return 0.67 * tech_z + 0.33 * sentiment_z
         if has_prediction:

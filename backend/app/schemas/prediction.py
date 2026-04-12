@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field, model_validator
 from datetime import date, datetime
 from uuid import UUID
@@ -5,9 +7,9 @@ from uuid import UUID
 
 class PredictionRequest(BaseModel):
     asset_id: UUID | None = None
-    model_type: str = "lstm"
+    model_type: Literal["lstm"] = "lstm"
     model_name: str | None = None
-    horizon_days: int = Field(default=5, ge=1, le=30)
+    horizon_days: int = Field(default=5, ge=1, le=5)
     lookback_days: int = Field(default=60, ge=20, le=252)
 
     @model_validator(mode="after")

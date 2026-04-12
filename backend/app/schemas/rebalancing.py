@@ -23,7 +23,6 @@ class RebalancingRequest(BaseModel):
     constraints: list[AllocationConstraint] = Field(default_factory=list)
     use_sentiment: bool = True
     use_predictions: bool = True
-    use_ocr_data: bool = False
 
 
 class RebalancingAction(BaseModel):
