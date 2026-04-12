@@ -8,7 +8,6 @@ import {
   LineChart,
   Target,
   RefreshCw,
-  FileText,
 } from "lucide-react"
 
 import {
@@ -26,7 +25,6 @@ const aiItems = [
   { title: "Prediction", href: "/prediction", icon: LineChart },
   { title: "Optimization", href: "/optimization", icon: Target },
   { title: "Rebalancing", href: "/rebalancing", icon: RefreshCw },
-  { title: "Documents", href: "/documents", icon: FileText },
 ]
 
 export function NavAI() {

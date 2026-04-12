@@ -11,7 +11,6 @@ import {
   LineChart,
   Target,
   RefreshCw,
-  FileText,
   type LucideIcon,
 } from "lucide-react"
 
@@ -71,15 +70,9 @@ const sections: NavSection[] = [
   },
   {
     title: "Rebalancing",
-    description: "Automated rebalancing suggestions and execution",
+    description: "AI-powered rebalancing recommendations based on market signals",
     href: "/rebalancing",
     icon: RefreshCw,
-  },
-  {
-    title: "Documents",
-    description: "Upload and analyze financial documents with AI",
-    href: "/documents",
-    icon: FileText,
   },
 ]
 
