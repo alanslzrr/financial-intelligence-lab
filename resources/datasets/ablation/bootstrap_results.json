@@ -29,56 +29,56 @@
       "std": 0.803
     },
     "V3_tech_pred_csp": {
-      "sharpe_point": 1.2639,
-      "sharpe_mean": 1.2559,
-      "ci_lower": -0.1767,
-      "ci_upper": 2.6927,
-      "std": 0.7283
+      "sharpe_point": 0.9573,
+      "sharpe_mean": 0.9674,
+      "ci_lower": -0.2775,
+      "ci_upper": 2.3125,
+      "std": 0.6632
     },
     "V4_full_pipeline": {
-      "sharpe_point": 1.7616,
-      "sharpe_mean": 1.7659,
-      "ci_lower": 0.4983,
-      "ci_upper": 3.1561,
-      "std": 0.6777
+      "sharpe_point": 2.1271,
+      "sharpe_mean": 2.1293,
+      "ci_lower": 0.8058,
+      "ci_upper": 3.5359,
+      "std": 0.7018
     },
     "V5_no_csp": {
-      "sharpe_point": 1.3015,
-      "sharpe_mean": 1.3049,
-      "ci_lower": -0.0423,
-      "ci_upper": 2.7052,
-      "std": 0.7042
+      "sharpe_point": 1.4465,
+      "sharpe_mean": 1.4394,
+      "ci_lower": 0.101,
+      "ci_upper": 2.8836,
+      "std": 0.7086
     }
   },
   "pairwise": {
     "V4_full_pipeline_vs_B0_equal_weight": {
       "question": "V4 vs B0: does integration beat equal weight?",
-      "sharpe_a": 1.7616,
+      "sharpe_a": 2.1271,
       "sharpe_b": 0.5891,
-      "mean_diff": 1.1779,
-      "ci_lower": 0.1891,
-      "ci_upper": 2.1417,
-      "p_value": 0.0228,
+      "mean_diff": 1.5414,
+      "ci_lower": 0.4528,
+      "ci_upper": 2.5757,
+      "p_value": 0.0058,
       "significant_5pct": true
     },
     "V4_full_pipeline_vs_B1_buy_and_hold": {
       "question": "V4 vs B1: does rebalancing beat passive?",
-      "sharpe_a": 1.7616,
+      "sharpe_a": 2.1271,
       "sharpe_b": 0.5822,
-      "mean_diff": 1.1815,
-      "ci_lower": 0.2592,
-      "ci_upper": 2.1029,
-      "p_value": 0.0146,
+      "mean_diff": 1.5449,
+      "ci_lower": 0.6486,
+      "ci_upper": 2.4286,
+      "p_value": 0.0004,
       "significant_5pct": true
     },
     "V4_full_pipeline_vs_V5_no_csp": {
       "question": "V4 vs V5: does CSP improve outcomes?",
-      "sharpe_a": 1.7616,
-      "sharpe_b": 1.3015,
-      "mean_diff": 0.461,
-      "ci_lower": -0.2287,
-      "ci_upper": 1.1893,
-      "p_value": 0.198,
+      "sharpe_a": 2.1271,
+      "sharpe_b": 1.4465,
+      "mean_diff": 0.69,
+      "ci_lower": -0.034,
+      "ci_upper": 1.5365,
+      "p_value": 0.0648,
       "significant_5pct": false
     },
     "V2_tech_sent_csp_vs_V1_tech_csp": {
@@ -93,22 +93,22 @@
     },
     "V3_tech_pred_csp_vs_V1_tech_csp": {
       "question": "V3 vs V1: does prediction add value?",
-      "sharpe_a": 1.2639,
+      "sharpe_a": 0.9573,
       "sharpe_b": 1.186,
-      "mean_diff": 0.0727,
-      "ci_lower": -0.768,
-      "ci_upper": 0.9414,
-      "p_value": 0.882,
+      "mean_diff": -0.2158,
+      "ci_lower": -1.0961,
+      "ci_upper": 0.6687,
+      "p_value": 0.6312,
       "significant_5pct": false
     },
     "V4_full_pipeline_vs_V1_tech_csp": {
       "question": "V4 vs V1: does combining all signals help?",
-      "sharpe_a": 1.7616,
+      "sharpe_a": 2.1271,
       "sharpe_b": 1.186,
-      "mean_diff": 0.5827,
-      "ci_lower": -0.1846,
-      "ci_upper": 1.3534,
-      "p_value": 0.1428,
+      "mean_diff": 0.9462,
+      "ci_lower": -0.0829,
+      "ci_upper": 1.9753,
+      "p_value": 0.0694,
       "significant_5pct": false
     }
   }
