@@ -1,33 +1,37 @@
 "use client"
 
-import * as React from "react"
+import { useEffect, useRef, useMemo, useCallback } from "react"
 import { format, startOfWeek, startOfMonth } from "date-fns"
 import {
-  ComposedChart,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Bar,
-  ReferenceLine,
-  ResponsiveContainer,
-} from "recharts"
+  createChart,
+  CandlestickSeries,
+  LineSeries,
+  HistogramSeries,
+  LineStyle,
+  type IChartApi,
+  type MouseEventParams,
+  type Time,
+} from "lightweight-charts"
 import type { HistoricalPriceResponse, PricePoint } from "@/types"
 import type { CandleInterval } from "@/app/(dashboard)/market/page"
 import { computeIndicators, type IndicatorData } from "@/lib/indicators"
+import { resolveAllColors, buildLwcThemeOptions } from "@/lib/lwc-theme"
 import {
-  Card,
-  CardContent,
-} from "@/components/ui/card"
+  toCandlestickData,
+  toLineSeriesData,
+  toHistogramSeriesData,
+  normalizeDate,
+} from "@/lib/lwc-transforms"
+import { Card, CardContent } from "@/components/ui/card"
+
+/* ── props ────────────────────────────────────────────── */
 
 interface PriceHistoryChartProps {
   data: HistoricalPriceResponse
   interval: CandleInterval
 }
 
-// -- ohlc aggregation --
+/* ── ohlc aggregation (unchanged logic) ───────────────── */
 
 interface OhlcRow {
   date: string
@@ -51,9 +55,10 @@ function aggregateCandles(prices: PricePoint[], interval: CandleInterval): OhlcR
   const groups = new Map<string, OhlcRow[]>()
   for (const row of daily) {
     const d = new Date(row.date)
-    const key = interval === "1w"
-      ? format(startOfWeek(d, { weekStartsOn: 1 }), "yyyy-MM-dd")
-      : format(startOfMonth(d), "yyyy-MM")
+    const key =
+      interval === "1w"
+        ? format(startOfWeek(d, { weekStartsOn: 1 }), "yyyy-MM-dd")
+        : format(startOfMonth(d), "yyyy-MM")
 
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key)!.push(row)
@@ -72,177 +77,275 @@ function aggregateCandles(prices: PricePoint[], interval: CandleInterval): OhlcR
   return result.sort((a, b) => a.date.localeCompare(b.date))
 }
 
-// -- types --
+/* ── constants ────────────────────────────────────────── */
 
-interface CandleData {
-  date: string
-  open: number
-  high: number
-  low: number
-  close: number
-  bullish: boolean
-  range: [number, number]
+const INTERVAL_LABELS: Record<CandleInterval, string> = {
+  "1d": "Daily",
+  "1w": "Weekly",
+  "1m": "Monthly",
 }
 
-interface FullChartData extends CandleData, IndicatorData {}
+/* ── tooltip helpers ──────────────────────────────────── */
 
-const INTERVAL_LABELS: Record<CandleInterval, string> = { "1d": "Daily", "1w": "Weekly", "1m": "Monthly" }
+const fmt = (v: number) =>
+  v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })
 
-function formatDate(dateStr: string, interval: CandleInterval): string {
-  try {
-    const d = new Date(dateStr)
-    if (interval === "1m") return format(d, "MMM yy")
-    if (interval === "1w") return format(d, "MMM d")
-    return format(d, "MMM d")
-  } catch { return dateStr }
-}
+function buildTooltipHtml(
+  ohlc: { open: number; high: number; low: number; close: number } | null,
+  rsi: number | null,
+  macd: number | null,
+  signal: number | null,
+  histogram: number | null,
+  colors: { chart1: string; chart2: string; chart3: string; chart4: string }
+): string {
+  if (!ohlc) return ""
 
-// -- candle shape --
+  const bullish = ohlc.close >= ohlc.open
+  const change = ohlc.close - ohlc.open
+  const pct = ohlc.open !== 0 ? (change / ohlc.open) * 100 : 0
+  const changeColor = bullish ? colors.chart2 : colors.chart3
 
-function CandleShape(props: Record<string, unknown>) {
-  const { x, y, width, height, payload } = props as {
-    x: number; y: number; width: number; height: number; payload: CandleData
-  }
-  if (!payload || !isFinite(x) || !isFinite(y) || !isFinite(width)) return null
-
-  const centerX = x + width / 2
-  const barHeight = Math.max(height, 1)
-  const color = payload.bullish ? "var(--chart-2)" : "var(--chart-3)"
-
-  const bodyHigh = Math.max(payload.open, payload.close)
-  const bodyLow = Math.min(payload.open, payload.close)
-  const bodyRange = bodyHigh - bodyLow
-
-  let wickTop = y
-  let wickBottom = y + barHeight
-
-  if (bodyRange > 0) {
-    const pxPerUnit = barHeight / bodyRange
-    wickTop = y - (payload.high - bodyHigh) * pxPerUnit
-    wickBottom = y + barHeight + (bodyLow - payload.low) * pxPerUnit
-  } else {
-    const totalRange = payload.high - payload.low
-    if (totalRange > 0) {
-      const pxPerUnit = (barHeight || 10) / totalRange
-      wickTop = y - (payload.high - bodyHigh) * pxPerUnit
-      wickBottom = y + barHeight + (bodyLow - payload.low) * pxPerUnit
-    }
-  }
-
-  return (
-    <g>
-      <line x1={centerX} y1={wickTop} x2={centerX} y2={y} stroke={color} strokeWidth={1} />
-      <rect x={x} y={y} width={width} height={barHeight} fill={color} rx={1} />
-      <line x1={centerX} y1={y + barHeight} x2={centerX} y2={wickBottom} stroke={color} strokeWidth={1} />
-    </g>
-  )
-}
-
-// -- tooltips --
-
-function CandleTooltipContent({ active, payload }: {
-  active?: boolean
-  payload?: Array<{ payload: CandleData }>
-}) {
-  if (!active || !payload?.length) return null
-  const d = payload[0].payload
-  const fmt = (v: number) => v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })
-  const change = d.close - d.open
-  const pct = d.open !== 0 ? (change / d.open) * 100 : 0
-
-  return (
-    <div className="rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
-      <p className="mb-1 font-medium">{d.date}</p>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
-        <span className="text-muted-foreground">O</span><span className="font-mono text-right">{fmt(d.open)}</span>
-        <span className="text-muted-foreground">H</span><span className="font-mono text-right">{fmt(d.high)}</span>
-        <span className="text-muted-foreground">L</span><span className="font-mono text-right">{fmt(d.low)}</span>
-        <span className="text-muted-foreground">C</span><span className="font-mono text-right">{fmt(d.close)}</span>
-      </div>
-      <div className="mt-1 border-t border-border/50 pt-1">
-        <span className={`font-mono font-medium ${d.bullish ? "text-[var(--chart-2)]" : "text-[var(--chart-3)]"}`}>
-          {change >= 0 ? "+" : ""}{fmt(change)} ({pct >= 0 ? "+" : ""}{pct.toFixed(2)}%)
-        </span>
-      </div>
+  let html = `
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:0 12px;font-variant-numeric:tabular-nums">
+      <span style="opacity:.6">O</span><span style="text-align:right">${fmt(ohlc.open)}</span>
+      <span style="opacity:.6">H</span><span style="text-align:right">${fmt(ohlc.high)}</span>
+      <span style="opacity:.6">L</span><span style="text-align:right">${fmt(ohlc.low)}</span>
+      <span style="opacity:.6">C</span><span style="text-align:right">${fmt(ohlc.close)}</span>
     </div>
-  )
-}
+    <div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.1)">
+      <span style="color:${changeColor};font-weight:500">
+        ${change >= 0 ? "+" : ""}${fmt(change)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)
+      </span>
+    </div>`
 
-function IndicatorTooltip({ active, payload, label }: {
-  active?: boolean
-  payload?: Array<{ dataKey: string; value: number; color: string }>
-  label?: string
-}) {
-  if (!active || !payload?.length) return null
-  return (
-    <div className="rounded-lg border border-border/50 bg-background px-3 py-1.5 text-xs shadow-xl">
-      <p className="mb-1 font-medium">{label}</p>
-      {payload.filter((p) => p.value != null).map((p) => (
-        <div key={p.dataKey} className="flex justify-between gap-3">
-          <span className="text-muted-foreground uppercase">{p.dataKey}</span>
-          <span className="font-mono" style={{ color: p.color }}>{p.value.toFixed(2)}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
+  const indicators: string[] = []
+  if (rsi !== null)
+    indicators.push(`<span style="opacity:.6">RSI</span><span style="color:${colors.chart4};text-align:right">${rsi.toFixed(2)}</span>`)
+  if (macd !== null)
+    indicators.push(`<span style="opacity:.6">MACD</span><span style="color:${colors.chart1};text-align:right">${macd.toFixed(2)}</span>`)
+  if (signal !== null)
+    indicators.push(`<span style="opacity:.6">Signal</span><span style="color:${colors.chart3};text-align:right">${signal.toFixed(2)}</span>`)
+  if (histogram !== null)
+    indicators.push(`<span style="opacity:.6">Hist</span><span style="text-align:right">${histogram.toFixed(2)}</span>`)
 
-// -- histogram bar --
-
-function HistogramBar(props: Record<string, unknown>) {
-  const { x, y, width, height, value } = props as {
-    x: number; y: number; width: number; height: number; value: number
+  if (indicators.length > 0) {
+    html += `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:auto 1fr;gap:0 12px">${indicators.join("")}</div>`
   }
-  if (value == null || !isFinite(x)) return null
-  const color = value >= 0 ? "var(--chart-2)" : "var(--chart-3)"
-  return <rect x={x} y={y} width={width} height={Math.abs(height)} fill={color} opacity={0.6} rx={1} />
+
+  return html
 }
 
-// -- main component --
+/* ── pane height helper ───────────────────────────────── */
+
+function applyPaneHeights(chart: IChartApi, totalHeight: number) {
+  const panes = chart.panes()
+  if (panes.length < 3) return
+  const main = Math.floor(totalHeight * 0.6)
+  const rsi = Math.floor(totalHeight * 0.2)
+  const macd = totalHeight - main - rsi
+  panes[0].setHeight(main)
+  panes[1].setHeight(rsi)
+  panes[2].setHeight(macd)
+}
+
+/* ── main component ───────────────────────────────────── */
 
 export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
-  const chartData: FullChartData[] = React.useMemo(() => {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const chartRef = useRef<IChartApi | null>(null)
+  const tooltipRef = useRef<HTMLDivElement>(null)
+
+  // data processing — same logic as before
+  const { candles, indicators } = useMemo(() => {
     const aggregated = aggregateCandles(data.prices, interval)
-    const candles: CandleData[] = aggregated.map((row) => ({
-      date: formatDate(row.date, interval),
-      open: row.open,
-      high: row.high,
-      low: row.low,
-      close: row.close,
-      bullish: row.close >= row.open,
-      range: [Math.min(row.open, row.close), Math.max(row.open, row.close)] as [number, number],
-    }))
-    const indicators = computeIndicators(candles.map((c) => ({ date: c.date, close: c.close })))
-    return candles.map((c, i) => ({ ...c, ...indicators[i] }))
+    const ind = computeIndicators(
+      aggregated.map((c) => ({ date: c.date, close: c.close }))
+    )
+    return { candles: aggregated, indicators: ind }
   }, [data.prices, interval])
 
-  // y domain
-  const minPrice = Math.min(...chartData.map((d) => d.low))
-  const maxPrice = Math.max(...chartData.map((d) => d.high))
-  const pad = (maxPrice - minPrice) * 0.1 || 1
-  const yDomain: [number, number] = [
-    Math.floor((minPrice - pad) * 100) / 100,
-    Math.ceil((maxPrice + pad) * 100) / 100,
-  ]
+  // build a lookup of normalised date → indicator row for the tooltip
+  const indicatorMap = useMemo(() => {
+    const map = new Map<string, IndicatorData>()
+    for (const ind of indicators) {
+      map.set(normalizeDate(ind.date), ind)
+    }
+    return map
+  }, [indicators])
 
-  // x ticks
-  const maxTicks = interval === "1d" ? 8 : interval === "1w" ? 6 : 4
-  const tickStep = Math.max(1, Math.floor(chartData.length / maxTicks))
-  const ticks = chartData.filter((_, i) => i % tickStep === 0).map((d) => d.date)
+  // build a lookup of normalised date → ohlc for the tooltip
+  const ohlcMap = useMemo(() => {
+    const map = new Map<string, OhlcRow>()
+    for (const c of candles) {
+      map.set(normalizeDate(c.date), c)
+    }
+    return map
+  }, [candles])
 
-  // macd domain
-  const allMacd = chartData.flatMap((d) => [d.macd, d.signal, d.histogram]).filter((v): v is number => v != null)
-  const macdMax = allMacd.length > 0 ? Math.max(...allMacd.map(Math.abs)) * 1.2 : 1
-  const macdDomain: [number, number] = [-macdMax, macdMax]
+  // stable tooltip handler
+  const handleCrosshairMove = useCallback(
+    (param: MouseEventParams<Time>, colors: { chart1: string; chart2: string; chart3: string; chart4: string }) => {
+      const tooltip = tooltipRef.current
+      const container = containerRef.current
+      if (!tooltip || !container) return
 
-  const xAxisHidden = { dataKey: "date" as const, hide: true }
-  const xAxisVisible = {
-    dataKey: "date" as const,
-    ticks,
-    tick: { fontSize: 10 } as const,
-    tickLine: false,
-    axisLine: false,
-  }
+      if (!param.time || !param.point || param.point.x < 0 || param.point.y < 0) {
+        tooltip.style.display = "none"
+        return
+      }
+
+      const dateKey = String(param.time)
+      const ohlc = ohlcMap.get(dateKey) ?? null
+      const ind = indicatorMap.get(dateKey)
+
+      tooltip.innerHTML = buildTooltipHtml(
+        ohlc,
+        ind?.rsi ?? null,
+        ind?.macd ?? null,
+        ind?.signal ?? null,
+        ind?.histogram ?? null,
+        colors
+      )
+
+      // position tooltip
+      const rect = container.getBoundingClientRect()
+      let left = param.point.x + 16
+      let top = param.point.y - 16
+      if (left + 180 > rect.width) left = param.point.x - 196
+      if (top < 0) top = 4
+      tooltip.style.left = `${left}px`
+      tooltip.style.top = `${top}px`
+      tooltip.style.display = "block"
+    },
+    [ohlcMap, indicatorMap]
+  )
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container || candles.length === 0) return
+
+    const colors = resolveAllColors()
+    const themeOpts = buildLwcThemeOptions(colors)
+
+    const chart = createChart(container, {
+      ...themeOpts,
+      autoSize: true,
+    })
+    chartRef.current = chart
+
+    /* ── pane 0: candlestick ──────────────────────────── */
+
+    const candleSeries = chart.addSeries(CandlestickSeries, {
+      upColor: colors.chart2,
+      downColor: colors.chart3,
+      borderUpColor: colors.chart2,
+      borderDownColor: colors.chart3,
+      wickUpColor: colors.chart2,
+      wickDownColor: colors.chart3,
+    })
+    candleSeries.setData(toCandlestickData(candles))
+
+    /* ── pane 1: RSI ──────────────────────────────────── */
+
+    const rsiSeries = chart.addSeries(LineSeries, {
+      color: colors.chart4,
+      lineWidth: 2,
+      priceScaleId: "rsi",
+      lastValueVisible: false,
+      priceLineVisible: false,
+    }, 1)
+    rsiSeries.setData(
+      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.rsi })))
+    )
+
+    // RSI reference lines
+    const rsiLineOpts = { lineWidth: 1 as const, lineStyle: LineStyle.Dashed, axisLabelVisible: false }
+    rsiSeries.createPriceLine({ price: 70, color: colors.chart3, title: "70", ...rsiLineOpts })
+    rsiSeries.createPriceLine({ price: 50, color: colors.mutedForeground, title: "", ...rsiLineOpts })
+    rsiSeries.createPriceLine({ price: 30, color: colors.chart2, title: "30", ...rsiLineOpts })
+
+    // fix RSI scale to 0–100
+    chart.priceScale("rsi", 1).applyOptions({
+      autoScale: false,
+      scaleMargins: { top: 0.05, bottom: 0.05 },
+    })
+
+    /* ── pane 2: MACD ─────────────────────────────────── */
+
+    const histSeries = chart.addSeries(HistogramSeries, {
+      priceScaleId: "macd",
+      lastValueVisible: false,
+      priceLineVisible: false,
+    }, 2)
+    histSeries.setData(
+      toHistogramSeriesData(
+        indicators.map((d) => ({ date: d.date, value: d.histogram })),
+        colors.chart2,
+        colors.chart3
+      )
+    )
+
+    const macdLineSeries = chart.addSeries(LineSeries, {
+      color: colors.chart1,
+      lineWidth: 2,
+      priceScaleId: "macd",
+      lastValueVisible: false,
+      priceLineVisible: false,
+    }, 2)
+    macdLineSeries.setData(
+      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.macd })))
+    )
+
+    const signalLineSeries = chart.addSeries(LineSeries, {
+      color: colors.chart3,
+      lineWidth: 2,
+      lineStyle: LineStyle.Dashed,
+      priceScaleId: "macd",
+      lastValueVisible: false,
+      priceLineVisible: false,
+    }, 2)
+    signalLineSeries.setData(
+      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.signal })))
+    )
+
+    // zero reference for MACD
+    histSeries.createPriceLine({
+      price: 0,
+      color: colors.mutedForeground,
+      lineWidth: 1,
+      lineStyle: LineStyle.Solid,
+      axisLabelVisible: false,
+      title: "",
+    })
+
+    /* ── pane heights: 60% candles, 20% RSI, 20% MACD ── */
+
+    applyPaneHeights(chart, container.clientHeight)
+
+    /* ── fit content ──────────────────────────────────── */
+
+    chart.timeScale().fitContent()
+
+    /* ── crosshair tooltip ────────────────────────────── */
+
+    chart.subscribeCrosshairMove((param) =>
+      handleCrosshairMove(param, colors)
+    )
+
+    /* ── resize: recompute pane pixel heights ─────────── */
+
+    const ro = new ResizeObserver((entries) => {
+      const { height } = entries[0].contentRect
+      applyPaneHeights(chart, height)
+    })
+    ro.observe(container)
+
+    return () => {
+      ro.disconnect()
+      chart.remove()
+      chartRef.current = null
+    }
+  }, [candles, indicators, handleCrosshairMove])
 
   return (
     <Card className="overflow-hidden">
@@ -253,59 +356,20 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
             {INTERVAL_LABELS[interval]} · {data.currency}
           </span>
           <span className="text-[10px] text-muted-foreground">
-            {chartData.length} candles
+            {candles.length} candles
           </span>
         </div>
 
-        {/* candlestick */}
-        <div className="h-64 px-1">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-            <ComposedChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} syncId="mkt">
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} vertical={false} />
-              <XAxis {...xAxisHidden} />
-              <YAxis domain={yDomain} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={(v: number) => v.toFixed(2)} width={60} />
-              <Tooltip content={<CandleTooltipContent />} cursor={{ fill: "hsl(var(--border))", opacity: 0.15 }} />
-              <Bar dataKey="range" shape={<CandleShape />} isAnimationActive={false} />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
+        {/* chart */}
+        <div className="relative px-1 pb-1">
+          <div ref={containerRef} className="h-[28rem] w-full" />
 
-        {/* rsi */}
-        <div className="border-t border-border/30 px-4 pt-1.5">
-          <span className="text-[10px] font-medium text-muted-foreground tracking-wider">RSI</span>
-        </div>
-        <div className="h-24 px-1">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-            <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} syncId="mkt">
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} vertical={false} />
-              <XAxis {...xAxisHidden} />
-              <YAxis domain={[0, 100]} ticks={[30, 50, 70]} tick={{ fontSize: 9 }} tickLine={false} axisLine={false} width={60} />
-              <Tooltip content={<IndicatorTooltip />} />
-              <ReferenceLine y={70} stroke="var(--chart-3)" strokeDasharray="4 4" strokeOpacity={0.5} />
-              <ReferenceLine y={50} stroke="var(--muted-foreground)" strokeDasharray="2 4" strokeOpacity={0.25} />
-              <ReferenceLine y={30} stroke="var(--chart-2)" strokeDasharray="4 4" strokeOpacity={0.5} />
-              <Line type="monotone" dataKey="rsi" stroke="var(--chart-4)" strokeWidth={1.5} dot={false} connectNulls={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* macd */}
-        <div className="border-t border-border/30 px-4 pt-1.5">
-          <span className="text-[10px] font-medium text-muted-foreground tracking-wider">MACD</span>
-        </div>
-        <div className="h-28 px-1 pb-1">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-            <ComposedChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} syncId="mkt">
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} vertical={false} />
-              <XAxis {...xAxisVisible} />
-              <YAxis domain={macdDomain} tick={{ fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={(v: number) => v.toFixed(2)} width={60} />
-              <Tooltip content={<IndicatorTooltip />} />
-              <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.3} />
-              <Bar dataKey="histogram" shape={<HistogramBar />} isAnimationActive={false} />
-              <Line type="monotone" dataKey="macd" stroke="var(--chart-1)" strokeWidth={1.5} dot={false} connectNulls={false} />
-              <Line type="monotone" dataKey="signal" stroke="var(--chart-3)" strokeWidth={1.5} dot={false} connectNulls={false} strokeDasharray="4 2" />
-            </ComposedChart>
-          </ResponsiveContainer>
+          {/* tooltip overlay */}
+          <div
+            ref={tooltipRef}
+            className="pointer-events-none absolute z-50 hidden rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl"
+            style={{ fontFamily: "var(--font-mono)" }}
+          />
         </div>
       </CardContent>
     </Card>
