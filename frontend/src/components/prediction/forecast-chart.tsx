@@ -9,7 +9,7 @@ import {
   type IChartApi,
 } from "lightweight-charts"
 import type { PriceForecast } from "@/types"
-import { resolveAllColors, buildLwcThemeOptions } from "@/lib/lwc-theme"
+import { resolveColors, buildLwcThemeOptions } from "@/lib/lwc-theme"
 import { toForecastSeriesData } from "@/lib/lwc-transforms"
 
 interface ForecastChartProps {
@@ -33,7 +33,7 @@ export function ForecastChart({ forecasts, symbol, currentPrice }: ForecastChart
     const container = containerRef.current
     if (!container) return
 
-    const colors = resolveAllColors()
+    const colors = resolveColors()
     const themeOpts = buildLwcThemeOptions(colors)
 
     const chart = createChart(container, {
@@ -45,11 +45,13 @@ export function ForecastChart({ forecasts, symbol, currentPrice }: ForecastChart
     })
     chartRef.current = chart
 
-    // predicted price area
+    // predicted price area — derive gradient from the resolved chart1 rgb value
+    const rgbMatch = colors.chart1.match(/(\d+),\s*(\d+),\s*(\d+)/)
+    const [cr, cg, cb] = rgbMatch ? [rgbMatch[1], rgbMatch[2], rgbMatch[3]] : ["41", "98", "255"]
     const areaSeries = chart.addSeries(AreaSeries, {
       lineColor: colors.chart1,
-      topColor: colors.chart1.replace(/[\d.]+\)$/, "0.25)"),
-      bottomColor: colors.chart1.replace(/[\d.]+\)$/, "0.0)"),
+      topColor: `rgba(${cr}, ${cg}, ${cb}, 0.25)`,
+      bottomColor: `rgba(${cr}, ${cg}, ${cb}, 0)`,
       lineWidth: 2,
     })
     areaSeries.setData(predicted)

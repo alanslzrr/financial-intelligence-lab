@@ -9,13 +9,15 @@ import {
   HistogramSeries,
   LineStyle,
   type IChartApi,
+  type ISeriesApi,
+  type SeriesType,
   type MouseEventParams,
   type Time,
 } from "lightweight-charts"
 import type { HistoricalPriceResponse, PricePoint } from "@/types"
 import type { CandleInterval } from "@/app/(dashboard)/market/page"
 import { computeIndicators, type IndicatorData } from "@/lib/indicators"
-import { resolveAllColors, buildLwcThemeOptions } from "@/lib/lwc-theme"
+import { resolveColors, buildLwcThemeOptions } from "@/lib/lwc-theme"
 import {
   toCandlestickData,
   toLineSeriesData,
@@ -96,14 +98,14 @@ function buildTooltipHtml(
   macd: number | null,
   signal: number | null,
   histogram: number | null,
-  colors: { chart1: string; chart2: string; chart3: string; chart4: string }
+  c: { chart1: string; chart2: string; chart3: string; chart4: string }
 ): string {
   if (!ohlc) return ""
 
   const bullish = ohlc.close >= ohlc.open
   const change = ohlc.close - ohlc.open
   const pct = ohlc.open !== 0 ? (change / ohlc.open) * 100 : 0
-  const changeColor = bullish ? colors.chart2 : colors.chart3
+  const changeColor = bullish ? c.chart2 : c.chart3
 
   let html = `
     <div style="display:grid;grid-template-columns:auto 1fr;gap:0 12px;font-variant-numeric:tabular-nums">
@@ -118,18 +120,18 @@ function buildTooltipHtml(
       </span>
     </div>`
 
-  const indicators: string[] = []
+  const inds: string[] = []
   if (rsi !== null)
-    indicators.push(`<span style="opacity:.6">RSI</span><span style="color:${colors.chart4};text-align:right">${rsi.toFixed(2)}</span>`)
+    inds.push(`<span style="opacity:.6">RSI</span><span style="color:${c.chart4};text-align:right">${rsi.toFixed(2)}</span>`)
   if (macd !== null)
-    indicators.push(`<span style="opacity:.6">MACD</span><span style="color:${colors.chart1};text-align:right">${macd.toFixed(2)}</span>`)
+    inds.push(`<span style="opacity:.6">MACD</span><span style="color:${c.chart1};text-align:right">${macd.toFixed(2)}</span>`)
   if (signal !== null)
-    indicators.push(`<span style="opacity:.6">Signal</span><span style="color:${colors.chart3};text-align:right">${signal.toFixed(2)}</span>`)
+    inds.push(`<span style="opacity:.6">Signal</span><span style="color:${c.chart3};text-align:right">${signal.toFixed(2)}</span>`)
   if (histogram !== null)
-    indicators.push(`<span style="opacity:.6">Hist</span><span style="text-align:right">${histogram.toFixed(2)}</span>`)
+    inds.push(`<span style="opacity:.6">Hist</span><span style="text-align:right">${histogram.toFixed(2)}</span>`)
 
-  if (indicators.length > 0) {
-    html += `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:auto 1fr;gap:0 12px">${indicators.join("")}</div>`
+  if (inds.length > 0) {
+    html += `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:auto 1fr;gap:0 12px">${inds.join("")}</div>`
   }
 
   return html
@@ -148,11 +150,22 @@ function applyPaneHeights(chart: IChartApi, totalHeight: number) {
   panes[2].setHeight(macd)
 }
 
+/* ── series refs for data-only updates ────────────────── */
+
+interface SeriesRefs {
+  candle: ISeriesApi<SeriesType>
+  rsi: ISeriesApi<SeriesType>
+  macdHist: ISeriesApi<SeriesType>
+  macdLine: ISeriesApi<SeriesType>
+  signalLine: ISeriesApi<SeriesType>
+}
+
 /* ── main component ───────────────────────────────────── */
 
 export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<IChartApi | null>(null)
+  const seriesRef = useRef<SeriesRefs | null>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
 
   // data processing — same logic as before
@@ -164,7 +177,7 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
     return { candles: aggregated, indicators: ind }
   }, [data.prices, interval])
 
-  // build a lookup of normalised date → indicator row for the tooltip
+  // lookups for tooltip
   const indicatorMap = useMemo(() => {
     const map = new Map<string, IndicatorData>()
     for (const ind of indicators) {
@@ -173,7 +186,6 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
     return map
   }, [indicators])
 
-  // build a lookup of normalised date → ohlc for the tooltip
   const ohlcMap = useMemo(() => {
     const map = new Map<string, OhlcRow>()
     for (const c of candles) {
@@ -182,9 +194,11 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
     return map
   }, [candles])
 
-  // stable tooltip handler
+  const colors = useMemo(() => resolveColors(), [])
+
+  // tooltip handler
   const handleCrosshairMove = useCallback(
-    (param: MouseEventParams<Time>, colors: { chart1: string; chart2: string; chart3: string; chart4: string }) => {
+    (param: MouseEventParams<Time>) => {
       const tooltip = tooltipRef.current
       const container = containerRef.current
       if (!tooltip || !container) return
@@ -207,7 +221,6 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
         colors
       )
 
-      // position tooltip
       const rect = container.getBoundingClientRect()
       let left = param.point.x + 16
       let top = param.point.y - 16
@@ -217,14 +230,14 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
       tooltip.style.top = `${top}px`
       tooltip.style.display = "block"
     },
-    [ohlcMap, indicatorMap]
+    [ohlcMap, indicatorMap, colors]
   )
 
+  // ── chart creation (once per symbol) ──────────────────
   useEffect(() => {
     const container = containerRef.current
-    if (!container || candles.length === 0) return
+    if (!container) return
 
-    const colors = resolveAllColors()
     const themeOpts = buildLwcThemeOptions(colors)
 
     const chart = createChart(container, {
@@ -233,9 +246,8 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
     })
     chartRef.current = chart
 
-    /* ── pane 0: candlestick ──────────────────────────── */
-
-    const candleSeries = chart.addSeries(CandlestickSeries, {
+    // pane 0: candlestick
+    const candle = chart.addSeries(CandlestickSeries, {
       upColor: colors.chart2,
       downColor: colors.chart3,
       borderUpColor: colors.chart2,
@@ -243,60 +255,42 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
       wickUpColor: colors.chart2,
       wickDownColor: colors.chart3,
     })
-    candleSeries.setData(toCandlestickData(candles))
 
-    /* ── pane 1: RSI ──────────────────────────────────── */
-
-    const rsiSeries = chart.addSeries(LineSeries, {
+    // pane 1: RSI
+    const rsi = chart.addSeries(LineSeries, {
       color: colors.chart4,
       lineWidth: 2,
       priceScaleId: "rsi",
       lastValueVisible: false,
       priceLineVisible: false,
     }, 1)
-    rsiSeries.setData(
-      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.rsi })))
-    )
 
-    // RSI reference lines
     const rsiLineOpts = { lineWidth: 1 as const, lineStyle: LineStyle.Dashed, axisLabelVisible: false }
-    rsiSeries.createPriceLine({ price: 70, color: colors.chart3, title: "70", ...rsiLineOpts })
-    rsiSeries.createPriceLine({ price: 50, color: colors.mutedForeground, title: "", ...rsiLineOpts })
-    rsiSeries.createPriceLine({ price: 30, color: colors.chart2, title: "30", ...rsiLineOpts })
+    rsi.createPriceLine({ price: 70, color: colors.chart3, title: "70", ...rsiLineOpts })
+    rsi.createPriceLine({ price: 50, color: colors.mutedForeground, title: "", ...rsiLineOpts })
+    rsi.createPriceLine({ price: 30, color: colors.chart2, title: "30", ...rsiLineOpts })
 
-    // fix RSI scale to 0–100
     chart.priceScale("rsi", 1).applyOptions({
       autoScale: false,
       scaleMargins: { top: 0.05, bottom: 0.05 },
     })
 
-    /* ── pane 2: MACD ─────────────────────────────────── */
-
-    const histSeries = chart.addSeries(HistogramSeries, {
+    // pane 2: MACD
+    const macdHist = chart.addSeries(HistogramSeries, {
       priceScaleId: "macd",
       lastValueVisible: false,
       priceLineVisible: false,
     }, 2)
-    histSeries.setData(
-      toHistogramSeriesData(
-        indicators.map((d) => ({ date: d.date, value: d.histogram })),
-        colors.chart2,
-        colors.chart3
-      )
-    )
 
-    const macdLineSeries = chart.addSeries(LineSeries, {
+    const macdLine = chart.addSeries(LineSeries, {
       color: colors.chart1,
       lineWidth: 2,
       priceScaleId: "macd",
       lastValueVisible: false,
       priceLineVisible: false,
     }, 2)
-    macdLineSeries.setData(
-      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.macd })))
-    )
 
-    const signalLineSeries = chart.addSeries(LineSeries, {
+    const signalLine = chart.addSeries(LineSeries, {
       color: colors.chart3,
       lineWidth: 2,
       lineStyle: LineStyle.Dashed,
@@ -304,12 +298,8 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
       lastValueVisible: false,
       priceLineVisible: false,
     }, 2)
-    signalLineSeries.setData(
-      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.signal })))
-    )
 
-    // zero reference for MACD
-    histSeries.createPriceLine({
+    macdHist.createPriceLine({
       price: 0,
       color: colors.mutedForeground,
       lineWidth: 1,
@@ -318,21 +308,11 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
       title: "",
     })
 
-    /* ── pane heights: 60% candles, 20% RSI, 20% MACD ── */
-
+    // pane heights
     applyPaneHeights(chart, container.clientHeight)
 
-    /* ── fit content ──────────────────────────────────── */
-
-    chart.timeScale().fitContent()
-
-    /* ── crosshair tooltip ────────────────────────────── */
-
-    chart.subscribeCrosshairMove((param) =>
-      handleCrosshairMove(param, colors)
-    )
-
-    /* ── resize: recompute pane pixel heights ─────────── */
+    // events
+    chart.subscribeCrosshairMove(handleCrosshairMove)
 
     const ro = new ResizeObserver((entries) => {
       const { height } = entries[0].contentRect
@@ -340,12 +320,42 @@ export function PriceHistoryChart({ data, interval }: PriceHistoryChartProps) {
     })
     ro.observe(container)
 
+    seriesRef.current = { candle, rsi, macdHist, macdLine, signalLine }
+
     return () => {
       ro.disconnect()
       chart.remove()
       chartRef.current = null
+      seriesRef.current = null
     }
-  }, [candles, indicators, handleCrosshairMove])
+  }, [colors, handleCrosshairMove])
+
+  // ── data update (on interval / symbol change, no chart recreation) ──
+  useEffect(() => {
+    const s = seriesRef.current
+    const chart = chartRef.current
+    if (!s || !chart || candles.length === 0) return
+
+    s.candle.setData(toCandlestickData(candles))
+    s.rsi.setData(
+      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.rsi })))
+    )
+    s.macdHist.setData(
+      toHistogramSeriesData(
+        indicators.map((d) => ({ date: d.date, value: d.histogram })),
+        colors.chart2,
+        colors.chart3
+      )
+    )
+    s.macdLine.setData(
+      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.macd })))
+    )
+    s.signalLine.setData(
+      toLineSeriesData(indicators.map((d) => ({ date: d.date, value: d.signal })))
+    )
+
+    chart.timeScale().fitContent()
+  }, [candles, indicators, colors])
 
   return (
     <Card className="overflow-hidden">
