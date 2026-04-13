@@ -1,21 +1,16 @@
 "use client"
 
+import { useEffect, useRef, useMemo } from "react"
 import {
-  ComposedChart,
-  Area,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  ReferenceLine,
-} from "recharts"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart"
+  createChart,
+  AreaSeries,
+  LineSeries,
+  LineStyle,
+  type IChartApi,
+} from "lightweight-charts"
 import type { PriceForecast } from "@/types"
+import { resolveAllColors, buildLwcThemeOptions } from "@/lib/lwc-theme"
+import { toForecastSeriesData } from "@/lib/lwc-transforms"
 
 interface ForecastChartProps {
   forecasts: PriceForecast[]
@@ -23,142 +18,89 @@ interface ForecastChartProps {
   currentPrice?: number | null
 }
 
-const chartConfig = {
-  predicted_price: {
-    label: "Predicted Price",
-    color: "var(--chart-1)",
-  },
-  confidence_upper: {
-    label: "Upper Bound",
-    color: "var(--muted-foreground)",
-  },
-  confidence_lower: {
-    label: "Lower Bound",
-    color: "var(--muted-foreground)",
-  },
-} satisfies ChartConfig
-
-interface ChartDataPoint {
-  date: string
-  predicted_price: number
-  confidence_upper: number | null
-  confidence_lower: number | null
-}
-
 export function ForecastChart({ forecasts, symbol, currentPrice }: ForecastChartProps) {
-  const data: ChartDataPoint[] = forecasts.map((f) => ({
-    date: new Date(f.date).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    }),
-    predicted_price: f.predicted_price,
-    confidence_upper: f.confidence_upper,
-    confidence_lower: f.confidence_lower,
-  }))
+  const containerRef = useRef<HTMLDivElement>(null)
+  const chartRef = useRef<IChartApi | null>(null)
 
-  const hasConfidence = forecasts.some(
-    (f) => f.confidence_lower !== null && f.confidence_upper !== null
+  const { predicted, upper, lower } = useMemo(
+    () => toForecastSeriesData(forecasts),
+    [forecasts]
   )
 
-  // compute tight Y-axis domain from all price values with padding
-  const allValues = [
-    ...forecasts.flatMap((f) => [
-      f.predicted_price,
-      ...(f.confidence_lower !== null ? [f.confidence_lower] : []),
-      ...(f.confidence_upper !== null ? [f.confidence_upper] : []),
-    ]),
-    ...(currentPrice != null ? [currentPrice] : []),
-  ]
-  const minVal = Math.min(...allValues)
-  const maxVal = Math.max(...allValues)
-  const padding = (maxVal - minVal) * 0.15 || maxVal * 0.02
-  const yDomain: [number, number] = [
-    Math.floor((minVal - padding) * 100) / 100,
-    Math.ceil((maxVal + padding) * 100) / 100,
-  ]
+  const hasConfidence = upper.length > 0 && lower.length > 0
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const colors = resolveAllColors()
+    const themeOpts = buildLwcThemeOptions(colors)
+
+    const chart = createChart(container, {
+      ...themeOpts,
+      autoSize: true,
+      localization: {
+        priceFormatter: (price: number) => `$${price.toFixed(2)}`,
+      },
+    })
+    chartRef.current = chart
+
+    // predicted price area
+    const areaSeries = chart.addSeries(AreaSeries, {
+      lineColor: colors.chart1,
+      topColor: colors.chart1.replace(/[\d.]+\)$/, "0.25)"),
+      bottomColor: colors.chart1.replace(/[\d.]+\)$/, "0.0)"),
+      lineWidth: 2,
+    })
+    areaSeries.setData(predicted)
+
+    // current price reference line
+    if (currentPrice != null) {
+      areaSeries.createPriceLine({
+        price: currentPrice,
+        color: colors.mutedForeground,
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: `${symbol} $${currentPrice.toFixed(2)}`,
+      })
+    }
+
+    // confidence bounds
+    if (hasConfidence) {
+      const upperSeries = chart.addSeries(LineSeries, {
+        color: colors.mutedForeground,
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        crosshairMarkerVisible: false,
+        priceLineVisible: false,
+        lastValueVisible: false,
+      })
+      upperSeries.setData(upper)
+
+      const lowerSeries = chart.addSeries(LineSeries, {
+        color: colors.mutedForeground,
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        crosshairMarkerVisible: false,
+        priceLineVisible: false,
+        lastValueVisible: false,
+      })
+      lowerSeries.setData(lower)
+    }
+
+    chart.timeScale().fitContent()
+
+    return () => {
+      chart.remove()
+      chartRef.current = null
+    }
+  }, [predicted, upper, lower, hasConfidence, currentPrice, symbol])
 
   return (
-    <ChartContainer config={chartConfig} className="h-80 w-full">
-      <ComposedChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 8 }}>
-        <defs>
-          <linearGradient id="fillPrice" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="var(--color-predicted_price)" stopOpacity={0.25} />
-            <stop offset="95%" stopColor="var(--color-predicted_price)" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid strokeDasharray="3 3" className="stroke-border/40" />
-        <XAxis
-          dataKey="date"
-          tick={{ fontSize: 11 }}
-          tickLine={false}
-          axisLine={false}
-        />
-        <YAxis
-          domain={yDomain}
-          tick={{ fontSize: 11, fontFamily: "var(--font-mono)" }}
-          tickLine={false}
-          axisLine={false}
-          tickFormatter={(v: number) => `$${v.toFixed(2)}`}
-          width={64}
-        />
-        <ChartTooltip
-          content={
-            <ChartTooltipContent
-              labelFormatter={(label) => `${symbol} — ${label}`}
-              formatter={(value) => [
-                typeof value === "number" ? `$${value.toFixed(2)}` : String(value),
-              ]}
-            />
-          }
-        />
-        {currentPrice != null && (
-          <ReferenceLine
-            y={currentPrice}
-            stroke="var(--muted-foreground)"
-            strokeDasharray="6 3"
-            strokeOpacity={0.6}
-            label={{
-              value: `Current $${currentPrice.toFixed(2)}`,
-              position: "insideTopRight",
-              fontSize: 10,
-              fill: "var(--muted-foreground)",
-            }}
-          />
-        )}
-        {hasConfidence && (
-          <>
-            <Line
-              type="monotone"
-              dataKey="confidence_upper"
-              stroke="var(--color-confidence_upper)"
-              strokeWidth={1}
-              strokeDasharray="4 2"
-              strokeOpacity={0.5}
-              dot={false}
-              connectNulls={false}
-            />
-            <Line
-              type="monotone"
-              dataKey="confidence_lower"
-              stroke="var(--color-confidence_lower)"
-              strokeWidth={1}
-              strokeDasharray="4 2"
-              strokeOpacity={0.5}
-              dot={false}
-              connectNulls={false}
-            />
-          </>
-        )}
-        <Area
-          type="monotone"
-          dataKey="predicted_price"
-          stroke="var(--color-predicted_price)"
-          strokeWidth={2}
-          fill="url(#fillPrice)"
-          dot={false}
-          activeDot={{ r: 4 }}
-        />
-      </ComposedChart>
-    </ChartContainer>
+    <div
+      ref={containerRef}
+      className="h-80 w-full"
+    />
   )
 }
