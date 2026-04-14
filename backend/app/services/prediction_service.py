@@ -113,4 +113,5 @@ class PredictionService:
             forecasts=forecasts,
             mae=raw_prediction_response.mae,
             rmse=raw_prediction_response.rmse,
+            source=raw_prediction_response.source,
         )

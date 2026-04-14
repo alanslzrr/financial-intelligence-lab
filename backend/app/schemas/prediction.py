@@ -36,6 +36,11 @@ class PredictionResponse(BaseModel):
     forecasts: list[PriceForecast]
     mae: float | None = None
     rmse: float | None = None
+    # which code path produced this forecast:
+    #   "persisted_lstm_model"       -> loaded weights from ml_models/lstm
+    #   "artifact_prediction_table"  -> served a notebook-exported parquet
+    #   "naive_5d_return_fallback"   -> last-resort pct_change(5) estimate
+    source: str | None = None
 
     model_config = {"protected_namespaces": ()}
 

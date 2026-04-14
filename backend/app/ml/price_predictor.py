@@ -160,6 +160,7 @@ class PricePredictor:
             rows = self._artifact_predictions[self._artifact_predictions["ticker"] == symbol]
             if not rows.empty:
                 latest = rows.sort_values("date").iloc[-1]
+                logger.info("prediction source=artifact_prediction_table ticker=%s", symbol)
                 return PredictionResult(
                     predicted_return_5d=float(latest["predicted_return_5d"]),
                     rmse=rmse,
@@ -173,6 +174,7 @@ class PricePredictor:
         else:
             naive = 0.0
 
+        logger.info("prediction source=naive_5d_return_fallback ticker=%s", symbol)
         return PredictionResult(
             predicted_return_5d=naive,
             rmse=rmse,
@@ -215,6 +217,7 @@ class PricePredictor:
                 predicted_return = float(self._model(tensor).cpu().item())
 
             rmse, mae = self._metrics_for_symbol(symbol)
+            logger.info("prediction source=persisted_lstm_model ticker=%s", symbol)
             return PredictionResult(
                 predicted_return_5d=predicted_return,
                 rmse=rmse,
