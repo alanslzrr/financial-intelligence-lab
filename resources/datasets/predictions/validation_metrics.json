@@ -2,323 +2,323 @@
   "lstm": {
     "model": "lstm",
     "aggregate": {
-      "rmse": 0.079945,
-      "mae": 0.054993,
-      "directional_accuracy": 0.5115,
+      "rmse": 0.082571,
+      "mae": 0.056795,
+      "directional_accuracy": 0.5081,
       "n_predictions": 26052,
       "n_tickers": 52
     },
     "per_ticker": {
       "TSLA": {
-        "rmse": 0.110403,
-        "mae": 0.08666,
-        "directional_accuracy": 0.497,
+        "rmse": 0.094886,
+        "mae": 0.074424,
+        "directional_accuracy": 0.487,
         "n_predictions": 501
       },
       "NIO": {
-        "rmse": 0.130799,
-        "mae": 0.096372,
-        "directional_accuracy": 0.497,
+        "rmse": 0.127612,
+        "mae": 0.09817,
+        "directional_accuracy": 0.509,
         "n_predictions": 501
       },
       "F": {
-        "rmse": 0.063129,
-        "mae": 0.048982,
-        "directional_accuracy": 0.5569,
+        "rmse": 0.066881,
+        "mae": 0.052325,
+        "directional_accuracy": 0.5269,
         "n_predictions": 501
       },
       "RACE": {
-        "rmse": 0.058736,
-        "mae": 0.043227,
-        "directional_accuracy": 0.5309,
+        "rmse": 0.055882,
+        "mae": 0.041083,
+        "directional_accuracy": 0.5529,
         "n_predictions": 501
       },
       "DIS": {
-        "rmse": 0.059633,
-        "mae": 0.046473,
-        "directional_accuracy": 0.501,
+        "rmse": 0.05696,
+        "mae": 0.043621,
+        "directional_accuracy": 0.509,
         "n_predictions": 501
       },
       "T": {
-        "rmse": 0.052294,
-        "mae": 0.037764,
-        "directional_accuracy": 0.5309,
+        "rmse": 0.051335,
+        "mae": 0.038866,
+        "directional_accuracy": 0.511,
         "n_predictions": 501
       },
       "SNAP": {
-        "rmse": 0.11446,
-        "mae": 0.087703,
+        "rmse": 0.130646,
+        "mae": 0.10055,
         "directional_accuracy": 0.491,
         "n_predictions": 501
       },
       "BIDU": {
-        "rmse": 0.086705,
-        "mae": 0.064047,
-        "directional_accuracy": 0.5309,
-        "n_predictions": 501
-      },
-      "SPOT": {
-        "rmse": 0.079922,
-        "mae": 0.060329,
-        "directional_accuracy": 0.521,
-        "n_predictions": 501
-      },
-      "NTES": {
-        "rmse": 0.067433,
-        "mae": 0.050725,
-        "directional_accuracy": 0.5369,
-        "n_predictions": 501
-      },
-      "GOOGL": {
-        "rmse": 0.05891,
-        "mae": 0.04674,
-        "directional_accuracy": 0.513,
-        "n_predictions": 501
-      },
-      "BABA": {
-        "rmse": 0.097724,
-        "mae": 0.074153,
-        "directional_accuracy": 0.485,
-        "n_predictions": 501
-      },
-      "NKE": {
-        "rmse": 0.05724,
-        "mae": 0.044882,
-        "directional_accuracy": 0.517,
-        "n_predictions": 501
-      },
-      "CVNA": {
-        "rmse": 0.227348,
-        "mae": 0.164132,
-        "directional_accuracy": 0.5669,
-        "n_predictions": 501
-      },
-      "KO": {
-        "rmse": 0.029446,
-        "mae": 0.022451,
+        "rmse": 0.092211,
+        "mae": 0.068029,
         "directional_accuracy": 0.525,
         "n_predictions": 501
       },
-      "SBUX": {
-        "rmse": 0.050532,
-        "mae": 0.039198,
-        "directional_accuracy": 0.4711,
+      "SPOT": {
+        "rmse": 0.086901,
+        "mae": 0.067559,
+        "directional_accuracy": 0.5589,
         "n_predictions": 501
       },
-      "PEP": {
-        "rmse": 0.031983,
-        "mae": 0.023861,
-        "directional_accuracy": 0.477,
+      "NTES": {
+        "rmse": 0.06795,
+        "mae": 0.052867,
+        "directional_accuracy": 0.475,
         "n_predictions": 501
       },
-      "TGT": {
-        "rmse": 0.071711,
-        "mae": 0.053579,
-        "directional_accuracy": 0.4072,
-        "n_predictions": 501
-      },
-      "DECK": {
-        "rmse": 0.062801,
-        "mae": 0.047778,
-        "directional_accuracy": 0.491,
-        "n_predictions": 501
-      },
-      "MSTR": {
-        "rmse": 0.157823,
-        "mae": 0.121256,
-        "directional_accuracy": 0.4511,
-        "n_predictions": 501
-      },
-      "XOM": {
-        "rmse": 0.052632,
-        "mae": 0.040049,
-        "directional_accuracy": 0.5709,
-        "n_predictions": 501
-      },
-      "CVX": {
-        "rmse": 0.05188,
-        "mae": 0.038725,
-        "directional_accuracy": 0.501,
-        "n_predictions": 501
-      },
-      "OXY": {
-        "rmse": 0.069824,
-        "mae": 0.051753,
-        "directional_accuracy": 0.479,
-        "n_predictions": 501
-      },
-      "SLB": {
-        "rmse": 0.073361,
-        "mae": 0.055949,
-        "directional_accuracy": 0.493,
-        "n_predictions": 501
-      },
-      "PSX": {
-        "rmse": 0.064991,
-        "mae": 0.049645,
-        "directional_accuracy": 0.4611,
-        "n_predictions": 501
-      },
-      "FSLR": {
-        "rmse": 0.090464,
-        "mae": 0.070721,
-        "directional_accuracy": 0.483,
-        "n_predictions": 501
-      },
-      "PBR": {
-        "rmse": 0.068941,
-        "mae": 0.053441,
-        "directional_accuracy": 0.5549,
-        "n_predictions": 501
-      },
-      "PYPL": {
-        "rmse": 0.087666,
-        "mae": 0.065201,
-        "directional_accuracy": 0.5389,
-        "n_predictions": 501
-      },
-      "V": {
-        "rmse": 0.039654,
-        "mae": 0.02967,
-        "directional_accuracy": 0.511,
-        "n_predictions": 501
-      },
-      "C": {
-        "rmse": 0.048876,
-        "mae": 0.038376,
-        "directional_accuracy": 0.5449,
-        "n_predictions": 501
-      },
-      "JPM": {
-        "rmse": 0.048609,
-        "mae": 0.037286,
-        "directional_accuracy": 0.4731,
-        "n_predictions": 501
-      },
-      "GILD": {
-        "rmse": 0.036973,
-        "mae": 0.029226,
-        "directional_accuracy": 0.523,
-        "n_predictions": 501
-      },
-      "AMGN": {
-        "rmse": 0.038912,
-        "mae": 0.029511,
-        "directional_accuracy": 0.503,
-        "n_predictions": 501
-      },
-      "NVO": {
-        "rmse": 0.050764,
-        "mae": 0.039403,
+      "GOOGL": {
+        "rmse": 0.053898,
+        "mae": 0.044067,
         "directional_accuracy": 0.515,
         "n_predictions": 501
       },
-      "CAH": {
-        "rmse": 0.050079,
-        "mae": 0.039736,
-        "directional_accuracy": 0.5709,
+      "BABA": {
+        "rmse": 0.096882,
+        "mae": 0.073554,
+        "directional_accuracy": 0.475,
         "n_predictions": 501
       },
-      "MMM": {
-        "rmse": 0.038951,
-        "mae": 0.030798,
-        "directional_accuracy": 0.5868,
+      "NKE": {
+        "rmse": 0.055882,
+        "mae": 0.042599,
+        "directional_accuracy": 0.525,
         "n_predictions": 501
       },
-      "NEM": {
-        "rmse": 0.078014,
-        "mae": 0.059565,
-        "directional_accuracy": 0.479,
+      "CVNA": {
+        "rmse": 0.242108,
+        "mae": 0.179362,
+        "directional_accuracy": 0.497,
         "n_predictions": 501
       },
-      "VALE": {
-        "rmse": 0.070426,
-        "mae": 0.054074,
-        "directional_accuracy": 0.5449,
-        "n_predictions": 501
-      },
-      "AAPL": {
-        "rmse": 0.048729,
-        "mae": 0.037415,
-        "directional_accuracy": 0.5928,
-        "n_predictions": 501
-      },
-      "NVDA": {
-        "rmse": 0.094193,
-        "mae": 0.074812,
+      "KO": {
+        "rmse": 0.03699,
+        "mae": 0.027803,
         "directional_accuracy": 0.487,
         "n_predictions": 501
       },
-      "MSFT": {
-        "rmse": 0.053791,
-        "mae": 0.040632,
-        "directional_accuracy": 0.4671,
+      "SBUX": {
+        "rmse": 0.062862,
+        "mae": 0.047423,
+        "directional_accuracy": 0.4331,
         "n_predictions": 501
       },
-      "INTC": {
-        "rmse": 0.063207,
-        "mae": 0.049952,
-        "directional_accuracy": 0.511,
+      "PEP": {
+        "rmse": 0.040823,
+        "mae": 0.028386,
+        "directional_accuracy": 0.5389,
         "n_predictions": 501
       },
-      "AMD": {
-        "rmse": 0.087198,
-        "mae": 0.069919,
-        "directional_accuracy": 0.485,
+      "TGT": {
+        "rmse": 0.070623,
+        "mae": 0.053556,
+        "directional_accuracy": 0.4212,
         "n_predictions": 501
       },
-      "QCOM": {
-        "rmse": 0.066999,
-        "mae": 0.052727,
-        "directional_accuracy": 0.517,
+      "DECK": {
+        "rmse": 0.076616,
+        "mae": 0.058019,
+        "directional_accuracy": 0.523,
         "n_predictions": 501
       },
-      "ADBE": {
-        "rmse": 0.072019,
-        "mae": 0.058115,
-        "directional_accuracy": 0.4531,
+      "MSTR": {
+        "rmse": 0.146541,
+        "mae": 0.111132,
+        "directional_accuracy": 0.491,
         "n_predictions": 501
       },
-      "ORCL": {
-        "rmse": 0.051607,
-        "mae": 0.038368,
-        "directional_accuracy": 0.5429,
+      "XOM": {
+        "rmse": 0.05731,
+        "mae": 0.043625,
+        "directional_accuracy": 0.523,
         "n_predictions": 501
       },
-      "AMAT": {
-        "rmse": 0.067348,
-        "mae": 0.051822,
-        "directional_accuracy": 0.5669,
+      "CVX": {
+        "rmse": 0.064501,
+        "mae": 0.047464,
+        "directional_accuracy": 0.4711,
         "n_predictions": 501
       },
-      "TXN": {
-        "rmse": 0.03971,
-        "mae": 0.030886,
-        "directional_accuracy": 0.5309,
+      "OXY": {
+        "rmse": 0.079101,
+        "mae": 0.052343,
+        "directional_accuracy": 0.5709,
         "n_predictions": 501
       },
-      "ASML": {
-        "rmse": 0.071088,
-        "mae": 0.054,
+      "SLB": {
+        "rmse": 0.071469,
+        "mae": 0.054638,
+        "directional_accuracy": 0.505,
+        "n_predictions": 501
+      },
+      "PSX": {
+        "rmse": 0.057399,
+        "mae": 0.046046,
+        "directional_accuracy": 0.483,
+        "n_predictions": 501
+      },
+      "FSLR": {
+        "rmse": 0.096835,
+        "mae": 0.074826,
+        "directional_accuracy": 0.4551,
+        "n_predictions": 501
+      },
+      "PBR": {
+        "rmse": 0.070302,
+        "mae": 0.056214,
+        "directional_accuracy": 0.5449,
+        "n_predictions": 501
+      },
+      "PYPL": {
+        "rmse": 0.077339,
+        "mae": 0.05829,
+        "directional_accuracy": 0.5649,
+        "n_predictions": 501
+      },
+      "V": {
+        "rmse": 0.042179,
+        "mae": 0.031255,
         "directional_accuracy": 0.501,
         "n_predictions": 501
       },
-      "AI": {
-        "rmse": 0.136747,
-        "mae": 0.101267,
+      "C": {
+        "rmse": 0.060453,
+        "mae": 0.046781,
+        "directional_accuracy": 0.477,
+        "n_predictions": 501
+      },
+      "JPM": {
+        "rmse": 0.039562,
+        "mae": 0.030462,
+        "directional_accuracy": 0.5888,
+        "n_predictions": 501
+      },
+      "GILD": {
+        "rmse": 0.050488,
+        "mae": 0.035939,
+        "directional_accuracy": 0.5529,
+        "n_predictions": 501
+      },
+      "AMGN": {
+        "rmse": 0.042443,
+        "mae": 0.034099,
+        "directional_accuracy": 0.485,
+        "n_predictions": 501
+      },
+      "NVO": {
+        "rmse": 0.059661,
+        "mae": 0.044343,
+        "directional_accuracy": 0.519,
+        "n_predictions": 501
+      },
+      "CAH": {
+        "rmse": 0.053137,
+        "mae": 0.04103,
+        "directional_accuracy": 0.5968,
+        "n_predictions": 501
+      },
+      "MMM": {
+        "rmse": 0.042557,
+        "mae": 0.034725,
+        "directional_accuracy": 0.493,
+        "n_predictions": 501
+      },
+      "NEM": {
+        "rmse": 0.066148,
+        "mae": 0.05144,
+        "directional_accuracy": 0.4531,
+        "n_predictions": 501
+      },
+      "VALE": {
+        "rmse": 0.073236,
+        "mae": 0.057002,
+        "directional_accuracy": 0.519,
+        "n_predictions": 501
+      },
+      "AAPL": {
+        "rmse": 0.04877,
+        "mae": 0.038982,
+        "directional_accuracy": 0.5529,
+        "n_predictions": 501
+      },
+      "NVDA": {
+        "rmse": 0.113391,
+        "mae": 0.086703,
+        "directional_accuracy": 0.4052,
+        "n_predictions": 501
+      },
+      "MSFT": {
+        "rmse": 0.051968,
+        "mae": 0.038849,
+        "directional_accuracy": 0.481,
+        "n_predictions": 501
+      },
+      "INTC": {
+        "rmse": 0.060992,
+        "mae": 0.048047,
+        "directional_accuracy": 0.5848,
+        "n_predictions": 501
+      },
+      "AMD": {
+        "rmse": 0.083721,
+        "mae": 0.065688,
+        "directional_accuracy": 0.475,
+        "n_predictions": 501
+      },
+      "QCOM": {
+        "rmse": 0.069353,
+        "mae": 0.05337,
+        "directional_accuracy": 0.505,
+        "n_predictions": 501
+      },
+      "ADBE": {
+        "rmse": 0.061541,
+        "mae": 0.04746,
+        "directional_accuracy": 0.5349,
+        "n_predictions": 501
+      },
+      "ORCL": {
+        "rmse": 0.051999,
+        "mae": 0.040448,
+        "directional_accuracy": 0.487,
+        "n_predictions": 501
+      },
+      "AMAT": {
+        "rmse": 0.075346,
+        "mae": 0.058287,
+        "directional_accuracy": 0.513,
+        "n_predictions": 501
+      },
+      "TXN": {
+        "rmse": 0.0444,
+        "mae": 0.034068,
         "directional_accuracy": 0.515,
         "n_predictions": 501
       },
+      "ASML": {
+        "rmse": 0.073705,
+        "mae": 0.055886,
+        "directional_accuracy": 0.503,
+        "n_predictions": 501
+      },
+      "AI": {
+        "rmse": 0.15777,
+        "mae": 0.117573,
+        "directional_accuracy": 0.5269,
+        "n_predictions": 501
+      },
       "SMCI": {
-        "rmse": 0.11649,
-        "mae": 0.088424,
-        "directional_accuracy": 0.499,
+        "rmse": 0.115028,
+        "mae": 0.090323,
+        "directional_accuracy": 0.487,
         "n_predictions": 501
       },
       "MSI": {
-        "rmse": 0.049157,
-        "mae": 0.037836,
-        "directional_accuracy": 0.497,
+        "rmse": 0.042689,
+        "mae": 0.033744,
+        "directional_accuracy": 0.493,
         "n_predictions": 501
       }
     }
@@ -1298,323 +1298,323 @@
   "lstm_tuned": {
     "model": "lstm_tuned",
     "aggregate": {
-      "rmse": 0.087878,
-      "mae": 0.061503,
-      "directional_accuracy": 0.5107,
+      "rmse": 0.090816,
+      "mae": 0.063547,
+      "directional_accuracy": 0.4964,
       "n_predictions": 25885,
       "n_tickers": 52
     },
     "per_ticker": {
       "TSLA": {
-        "rmse": 0.101112,
-        "mae": 0.080874,
-        "directional_accuracy": 0.523,
+        "rmse": 0.109882,
+        "mae": 0.087553,
+        "directional_accuracy": 0.4511,
         "n_predictions": 501
       },
       "NIO": {
-        "rmse": 0.123257,
-        "mae": 0.09078,
-        "directional_accuracy": 0.5848,
+        "rmse": 0.131674,
+        "mae": 0.102117,
+        "directional_accuracy": 0.5349,
         "n_predictions": 501
       },
       "F": {
-        "rmse": 0.087897,
-        "mae": 0.070303,
-        "directional_accuracy": 0.515,
+        "rmse": 0.078463,
+        "mae": 0.058562,
+        "directional_accuracy": 0.5549,
         "n_predictions": 501
       },
       "RACE": {
-        "rmse": 0.066296,
-        "mae": 0.047274,
-        "directional_accuracy": 0.4731,
+        "rmse": 0.061212,
+        "mae": 0.046343,
+        "directional_accuracy": 0.521,
         "n_predictions": 501
       },
       "DIS": {
-        "rmse": 0.060324,
-        "mae": 0.047541,
-        "directional_accuracy": 0.4471,
+        "rmse": 0.064277,
+        "mae": 0.049602,
+        "directional_accuracy": 0.499,
         "n_predictions": 501
       },
       "T": {
-        "rmse": 0.049481,
-        "mae": 0.037729,
-        "directional_accuracy": 0.5449,
-        "n_predictions": 501
-      },
-      "SNAP": {
-        "rmse": 0.137294,
-        "mae": 0.10158,
-        "directional_accuracy": 0.505,
-        "n_predictions": 501
-      },
-      "BIDU": {
-        "rmse": 0.095949,
-        "mae": 0.073862,
-        "directional_accuracy": 0.505,
-        "n_predictions": 501
-      },
-      "SPOT": {
-        "rmse": 0.08535,
-        "mae": 0.063857,
-        "directional_accuracy": 0.5709,
-        "n_predictions": 501
-      },
-      "NTES": {
-        "rmse": 0.079303,
-        "mae": 0.063393,
-        "directional_accuracy": 0.525,
-        "n_predictions": 501
-      },
-      "GOOGL": {
-        "rmse": 0.06609,
-        "mae": 0.052615,
-        "directional_accuracy": 0.487,
-        "n_predictions": 501
-      },
-      "BABA": {
-        "rmse": 0.101802,
-        "mae": 0.079306,
-        "directional_accuracy": 0.4391,
-        "n_predictions": 501
-      },
-      "NKE": {
-        "rmse": 0.072544,
-        "mae": 0.056304,
-        "directional_accuracy": 0.511,
-        "n_predictions": 501
-      },
-      "CVNA": {
-        "rmse": 0.238592,
-        "mae": 0.173724,
+        "rmse": 0.049158,
+        "mae": 0.03909,
         "directional_accuracy": 0.5629,
         "n_predictions": 501
       },
-      "KO": {
-        "rmse": 0.039952,
-        "mae": 0.032498,
-        "directional_accuracy": 0.493,
+      "SNAP": {
+        "rmse": 0.154244,
+        "mae": 0.116604,
+        "directional_accuracy": 0.4411,
         "n_predictions": 501
       },
-      "SBUX": {
-        "rmse": 0.048092,
-        "mae": 0.036169,
-        "directional_accuracy": 0.5908,
+      "BIDU": {
+        "rmse": 0.107419,
+        "mae": 0.080653,
+        "directional_accuracy": 0.511,
         "n_predictions": 501
       },
-      "PEP": {
-        "rmse": 0.032918,
-        "mae": 0.025345,
-        "directional_accuracy": 0.501,
-        "n_predictions": 501
-      },
-      "TGT": {
-        "rmse": 0.069232,
-        "mae": 0.052622,
-        "directional_accuracy": 0.4571,
-        "n_predictions": 501
-      },
-      "DECK": {
-        "rmse": 0.073903,
-        "mae": 0.055852,
-        "directional_accuracy": 0.515,
-        "n_predictions": 501
-      },
-      "MSTR": {
-        "rmse": 0.159888,
-        "mae": 0.124508,
-        "directional_accuracy": 0.497,
-        "n_predictions": 501
-      },
-      "XOM": {
-        "rmse": 0.069259,
-        "mae": 0.051978,
-        "directional_accuracy": 0.5449,
-        "n_predictions": 501
-      },
-      "CVX": {
-        "rmse": 0.069029,
-        "mae": 0.050635,
-        "directional_accuracy": 0.5768,
-        "n_predictions": 501
-      },
-      "OXY": {
-        "rmse": 0.094756,
-        "mae": 0.066166,
-        "directional_accuracy": 0.5309,
-        "n_predictions": 501
-      },
-      "SLB": {
-        "rmse": 0.080144,
-        "mae": 0.061296,
+      "SPOT": {
+        "rmse": 0.094362,
+        "mae": 0.073784,
         "directional_accuracy": 0.525,
         "n_predictions": 501
       },
-      "PSX": {
-        "rmse": 0.082981,
-        "mae": 0.063846,
-        "directional_accuracy": 0.493,
+      "NTES": {
+        "rmse": 0.095652,
+        "mae": 0.072731,
+        "directional_accuracy": 0.479,
         "n_predictions": 501
       },
-      "FSLR": {
-        "rmse": 0.096766,
-        "mae": 0.071803,
-        "directional_accuracy": 0.5289,
+      "GOOGL": {
+        "rmse": 0.061521,
+        "mae": 0.050183,
+        "directional_accuracy": 0.511,
         "n_predictions": 501
       },
-      "PBR": {
-        "rmse": 0.074312,
-        "mae": 0.060259,
-        "directional_accuracy": 0.4311,
+      "BABA": {
+        "rmse": 0.116157,
+        "mae": 0.090003,
+        "directional_accuracy": 0.4631,
         "n_predictions": 501
       },
-      "PYPL": {
-        "rmse": 0.112313,
-        "mae": 0.086447,
-        "directional_accuracy": 0.5369,
+      "NKE": {
+        "rmse": 0.074577,
+        "mae": 0.055398,
+        "directional_accuracy": 0.519,
         "n_predictions": 501
       },
-      "V": {
-        "rmse": 0.04326,
-        "mae": 0.032704,
-        "directional_accuracy": 0.5289,
+      "CVNA": {
+        "rmse": 0.243987,
+        "mae": 0.181305,
+        "directional_accuracy": 0.497,
         "n_predictions": 501
       },
-      "C": {
-        "rmse": 0.068457,
-        "mae": 0.053216,
-        "directional_accuracy": 0.517,
+      "KO": {
+        "rmse": 0.042782,
+        "mae": 0.031716,
+        "directional_accuracy": 0.505,
         "n_predictions": 501
       },
-      "JPM": {
-        "rmse": 0.042713,
-        "mae": 0.032055,
+      "SBUX": {
+        "rmse": 0.053081,
+        "mae": 0.040661,
+        "directional_accuracy": 0.4711,
+        "n_predictions": 501
+      },
+      "PEP": {
+        "rmse": 0.034942,
+        "mae": 0.026913,
         "directional_accuracy": 0.5589,
         "n_predictions": 501
       },
-      "GILD": {
-        "rmse": 0.047388,
-        "mae": 0.036836,
-        "directional_accuracy": 0.5309,
+      "TGT": {
+        "rmse": 0.081149,
+        "mae": 0.05925,
+        "directional_accuracy": 0.4711,
         "n_predictions": 501
       },
-      "AMGN": {
-        "rmse": 0.043007,
-        "mae": 0.033806,
+      "DECK": {
+        "rmse": 0.076871,
+        "mae": 0.05736,
+        "directional_accuracy": 0.5269,
+        "n_predictions": 501
+      },
+      "MSTR": {
+        "rmse": 0.179789,
+        "mae": 0.142762,
+        "directional_accuracy": 0.4212,
+        "n_predictions": 501
+      },
+      "XOM": {
+        "rmse": 0.079734,
+        "mae": 0.059062,
+        "directional_accuracy": 0.4471,
+        "n_predictions": 501
+      },
+      "CVX": {
+        "rmse": 0.060066,
+        "mae": 0.043942,
+        "directional_accuracy": 0.5289,
+        "n_predictions": 501
+      },
+      "OXY": {
+        "rmse": 0.091278,
+        "mae": 0.065378,
+        "directional_accuracy": 0.517,
+        "n_predictions": 501
+      },
+      "SLB": {
+        "rmse": 0.088071,
+        "mae": 0.067691,
+        "directional_accuracy": 0.491,
+        "n_predictions": 501
+      },
+      "PSX": {
+        "rmse": 0.07884,
+        "mae": 0.061926,
+        "directional_accuracy": 0.4591,
+        "n_predictions": 501
+      },
+      "FSLR": {
+        "rmse": 0.109824,
+        "mae": 0.08738,
+        "directional_accuracy": 0.493,
+        "n_predictions": 501
+      },
+      "PBR": {
+        "rmse": 0.08936,
+        "mae": 0.073461,
+        "directional_accuracy": 0.4691,
+        "n_predictions": 501
+      },
+      "PYPL": {
+        "rmse": 0.1054,
+        "mae": 0.079187,
+        "directional_accuracy": 0.513,
+        "n_predictions": 501
+      },
+      "V": {
+        "rmse": 0.048191,
+        "mae": 0.036074,
+        "directional_accuracy": 0.5928,
+        "n_predictions": 501
+      },
+      "C": {
+        "rmse": 0.060643,
+        "mae": 0.048876,
         "directional_accuracy": 0.4571,
         "n_predictions": 501
       },
-      "NVO": {
-        "rmse": 0.065289,
-        "mae": 0.051418,
-        "directional_accuracy": 0.485,
-        "n_predictions": 501
-      },
-      "CAH": {
-        "rmse": 0.043694,
-        "mae": 0.035085,
+      "JPM": {
+        "rmse": 0.05573,
+        "mae": 0.041697,
         "directional_accuracy": 0.523,
         "n_predictions": 501
       },
+      "GILD": {
+        "rmse": 0.04469,
+        "mae": 0.035578,
+        "directional_accuracy": 0.475,
+        "n_predictions": 501
+      },
+      "AMGN": {
+        "rmse": 0.044988,
+        "mae": 0.036536,
+        "directional_accuracy": 0.4491,
+        "n_predictions": 501
+      },
+      "NVO": {
+        "rmse": 0.056248,
+        "mae": 0.043148,
+        "directional_accuracy": 0.511,
+        "n_predictions": 501
+      },
+      "CAH": {
+        "rmse": 0.047443,
+        "mae": 0.037999,
+        "directional_accuracy": 0.511,
+        "n_predictions": 501
+      },
       "MMM": {
-        "rmse": 0.053696,
-        "mae": 0.043105,
+        "rmse": 0.050562,
+        "mae": 0.03906,
         "directional_accuracy": 0.475,
         "n_predictions": 501
       },
       "NEM": {
-        "rmse": 0.067863,
-        "mae": 0.055578,
-        "directional_accuracy": 0.517,
+        "rmse": 0.064105,
+        "mae": 0.050345,
+        "directional_accuracy": 0.495,
         "n_predictions": 501
       },
       "VALE": {
-        "rmse": 0.069853,
-        "mae": 0.055909,
-        "directional_accuracy": 0.5609,
+        "rmse": 0.069051,
+        "mae": 0.055669,
+        "directional_accuracy": 0.5669,
         "n_predictions": 501
       },
       "AAPL": {
-        "rmse": 0.048642,
-        "mae": 0.037837,
-        "directional_accuracy": 0.5868,
+        "rmse": 0.052062,
+        "mae": 0.03997,
+        "directional_accuracy": 0.5269,
         "n_predictions": 501
       },
       "NVDA": {
-        "rmse": 0.109894,
-        "mae": 0.088296,
-        "directional_accuracy": 0.479,
+        "rmse": 0.102954,
+        "mae": 0.081744,
+        "directional_accuracy": 0.487,
         "n_predictions": 501
       },
       "MSFT": {
-        "rmse": 0.056838,
-        "mae": 0.045143,
-        "directional_accuracy": 0.4471,
+        "rmse": 0.052852,
+        "mae": 0.04183,
+        "directional_accuracy": 0.4571,
         "n_predictions": 501
       },
       "INTC": {
-        "rmse": 0.073142,
-        "mae": 0.057863,
-        "directional_accuracy": 0.513,
+        "rmse": 0.071988,
+        "mae": 0.055473,
+        "directional_accuracy": 0.5269,
         "n_predictions": 501
       },
       "AMD": {
-        "rmse": 0.113206,
-        "mae": 0.090947,
-        "directional_accuracy": 0.4711,
+        "rmse": 0.117239,
+        "mae": 0.094811,
+        "directional_accuracy": 0.4451,
         "n_predictions": 501
       },
       "QCOM": {
-        "rmse": 0.088056,
-        "mae": 0.065436,
-        "directional_accuracy": 0.4731,
+        "rmse": 0.087503,
+        "mae": 0.067319,
+        "directional_accuracy": 0.4212,
         "n_predictions": 501
       },
       "ADBE": {
-        "rmse": 0.07401,
-        "mae": 0.056391,
-        "directional_accuracy": 0.523,
+        "rmse": 0.073769,
+        "mae": 0.058871,
+        "directional_accuracy": 0.499,
         "n_predictions": 501
       },
       "ORCL": {
-        "rmse": 0.053912,
-        "mae": 0.041948,
-        "directional_accuracy": 0.521,
+        "rmse": 0.060672,
+        "mae": 0.046823,
+        "directional_accuracy": 0.519,
         "n_predictions": 501
       },
       "AMAT": {
-        "rmse": 0.07717,
-        "mae": 0.06101,
-        "directional_accuracy": 0.489,
+        "rmse": 0.077911,
+        "mae": 0.062188,
+        "directional_accuracy": 0.4631,
         "n_predictions": 501
       },
       "TXN": {
-        "rmse": 0.048206,
-        "mae": 0.038638,
-        "directional_accuracy": 0.4351,
+        "rmse": 0.047993,
+        "mae": 0.037179,
+        "directional_accuracy": 0.499,
         "n_predictions": 501
       },
       "ASML": {
-        "rmse": 0.088375,
-        "mae": 0.064497,
-        "directional_accuracy": 0.5609,
+        "rmse": 0.079666,
+        "mae": 0.059169,
+        "directional_accuracy": 0.499,
         "n_predictions": 501
       },
       "AI": {
-        "rmse": 0.152481,
-        "mae": 0.108295,
-        "directional_accuracy": 0.5689,
+        "rmse": 0.143638,
+        "mae": 0.104537,
+        "directional_accuracy": 0.5509,
         "n_predictions": 334
       },
       "SMCI": {
-        "rmse": 0.140791,
-        "mae": 0.111181,
-        "directional_accuracy": 0.4112,
+        "rmse": 0.131138,
+        "mae": 0.099146,
+        "directional_accuracy": 0.503,
         "n_predictions": 501
       },
       "MSI": {
-        "rmse": 0.047547,
-        "mae": 0.038013,
-        "directional_accuracy": 0.5269,
+        "rmse": 0.054214,
+        "mae": 0.043443,
+        "directional_accuracy": 0.4371,
         "n_predictions": 501
       }
     }
@@ -1622,30 +1622,30 @@
   "statistical_tests": {
     "diebold_mariano": {
       "lstm_vs_naive": {
-        "dm_stat": -18.3623,
+        "dm_stat": -15.8114,
         "p_value": 0.0
       },
       "lstm_vs_arima": {
-        "dm_stat": 30.7303,
+        "dm_stat": 31.863,
         "p_value": 0.0
       },
       "lstm_vs_timesfm": {
-        "dm_stat": 22.4181,
+        "dm_stat": 26.2426,
         "p_value": 0.0
       }
     },
     "binomial": {
-      "correct": 13325,
+      "correct": 13236,
       "total": 26052,
-      "da": 0.5115,
-      "p_value": 0.0001
+      "da": 0.5081,
+      "p_value": 0.0047
     },
     "mcnemar_lstm_vs_naive": {
-      "lstm_only_correct": 6513,
-      "naive_only_correct": 6356,
-      "discordant_pairs": 12869,
-      "chi2": 1.8911,
-      "p_value": 0.1691
+      "lstm_only_correct": 6753,
+      "naive_only_correct": 6685,
+      "discordant_pairs": 13438,
+      "chi2": 0.3341,
+      "p_value": 0.5633
     }
   }
 }
