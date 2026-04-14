@@ -1,4 +1,16 @@
-"""sentiment service backed by cached notebook artifacts with finbert fallback."""
+"""sentiment service backed by cached notebook artifacts with finbert fallback.
+
+runtime policy
+--------------
+the service is nominally "live-first": on each request it tries Finnhub's
+public news endpoint and scores the headlines with FinBERT. Finnhub's free
+tier allows aprox 60 req/min, so under any sustained usage the request either
+hits the rate limit or returns empty/stale headlines. in both cases the
+service falls back to ``resources/datasets/sentiment/headline_scores.parquet``
+(a notebook-exported cache covering 2020-2023). (obviously some redundant but 
+better than have a error or empty response)
+
+"""
 from __future__ import annotations
 
 import json

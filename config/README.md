@@ -17,9 +17,9 @@ SECRET_KEY=your-secret-key
 ALPHA_VANTAGE_API_KEY=
 OPENAI_API_KEY=
 FINNHUB_API_KEY=
-FRED_API_KEY=
+TWELVE_DATA_API_KEY=
 
-# redis / celery
+# redis / celery (required in docker compose, optional locally)
 REDIS_URL=redis://localhost:6379/0
 CELERY_BROKER_URL=redis://localhost:6379/0
 CELERY_RESULT_BACKEND=redis://localhost:6379/1
@@ -28,7 +28,15 @@ CELERY_RESULT_BACKEND=redis://localhost:6379/1
 ML_MODELS_PATH=./ml_models
 DATASETS_PATH=./resources/datasets
 
-# app
+# optimizer tuning (optional — defaults target api latency)
+# notebook 03 runs a "full" GA at 200/300/50 for experiment validation;
+# the backend defaults below are the "fast" GA tuned for live endpoints.
+OPTIMIZATION_GENERATIONS=120
+OPTIMIZATION_POPULATION=120
+OPTIMIZATION_PATIENCE=25
+OPTIMIZATION_RANDOM_SEED=42
+
+# app (required)
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8000
 DEBUG=True
 ENVIRONMENT=development
@@ -40,6 +48,5 @@ ENVIRONMENT=development
 |-----|-------------|-----------|
 | alpha vantage | https://www.alphavantage.co/support/#api-key | 25 calls/day |
 | finnhub | https://finnhub.io/register | 60 calls/min |
-| fred | https://fred.stlouisfed.org/docs/api/api_key.html | 120 calls/min |
+| fred (notebook only) | https://fred.stlouisfed.org/docs/api/api_key.html | 120 calls/min |
 | openai | https://platform.openai.com/api-keys | pay as you go |
-

@@ -35,7 +35,10 @@ class Settings(BaseSettings):
     ALPHA_VANTAGE_API_KEY: str = ""  # api key for market data (alpha vantage)
     OPENAI_API_KEY: str = ""  # api key for ai analysis (openai)
     FINNHUB_API_KEY: str = ""  # api key for news and sentiment (finnhub)
-    FRED_API_KEY: str = ""  # api key for macro data: rates, inflation (fred)
+    # FRED_API_KEY is consumed by notebooks/00_data_ingestion.ipynb during
+
+    # and the backend without pydantic-settings rejecting unknown keys.
+    FRED_API_KEY: str = ""
     TWELVE_DATA_API_KEY: str = ""  # api key for market data fallback (twelve data)
 
     @property
