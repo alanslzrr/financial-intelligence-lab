@@ -1,0 +1,207 @@
+{
+  "per_quarter": [
+    {
+      "quarter": 1,
+      "q_start": "2022-01-01",
+      "q_end": "2022-04-01",
+      "n_train": 4373,
+      "n_test": 675,
+      "cnn": {
+        "auroc": 0.5527,
+        "f1": 0.5398,
+        "balanced_acc": 0.5312,
+        "brier": 0.2802,
+        "threshold": 0.42
+      },
+      "har_logistic": {
+        "auroc": 0.5895,
+        "f1": 0.6877,
+        "balanced_acc": 0.5745,
+        "brier": 0.2445,
+        "threshold": 0.49
+      }
+    },
+    {
+      "quarter": 2,
+      "q_start": "2022-04-01",
+      "q_end": "2022-07-01",
+      "n_train": 5048,
+      "n_test": 625,
+      "cnn": {
+        "auroc": 0.6055,
+        "f1": 0.3993,
+        "balanced_acc": 0.5736,
+        "brier": 0.2706,
+        "threshold": 0.74
+      },
+      "har_logistic": {
+        "auroc": 0.5889,
+        "f1": 0.7043,
+        "balanced_acc": 0.5575,
+        "brier": 0.2395,
+        "threshold": 0.49
+      }
+    },
+    {
+      "quarter": 3,
+      "q_start": "2022-07-01",
+      "q_end": "2022-10-01",
+      "n_train": 5673,
+      "n_test": 675,
+      "cnn": {
+        "auroc": 0.4684,
+        "f1": 0.1801,
+        "balanced_acc": 0.4679,
+        "brier": 0.3175,
+        "threshold": 0.72
+      },
+      "har_logistic": {
+        "auroc": 0.5328,
+        "f1": 0.3519,
+        "balanced_acc": 0.5092,
+        "brier": 0.2471,
+        "threshold": 0.48
+      }
+    },
+    {
+      "quarter": 4,
+      "q_start": "2022-10-01",
+      "q_end": "2023-01-01",
+      "n_train": 6348,
+      "n_test": 625,
+      "cnn": {
+        "auroc": 0.5573,
+        "f1": 0.4965,
+        "balanced_acc": 0.5493,
+        "brier": 0.237,
+        "threshold": 0.39
+      },
+      "har_logistic": {
+        "auroc": 0.6052,
+        "f1": 0.5746,
+        "balanced_acc": 0.5385,
+        "brier": 0.2439,
+        "threshold": 0.46
+      }
+    },
+    {
+      "quarter": 5,
+      "q_start": "2023-01-01",
+      "q_end": "2023-04-01",
+      "n_train": 6973,
+      "n_test": 675,
+      "cnn": {
+        "auroc": 0.5096,
+        "f1": 0.2477,
+        "balanced_acc": 0.5081,
+        "brier": 0.2269,
+        "threshold": 0.44
+      },
+      "har_logistic": {
+        "auroc": 0.6524,
+        "f1": 0.3143,
+        "balanced_acc": 0.5863,
+        "brier": 0.2356,
+        "threshold": 0.48
+      }
+    },
+    {
+      "quarter": 6,
+      "q_start": "2023-04-01",
+      "q_end": "2023-07-01",
+      "n_train": 7648,
+      "n_test": 625,
+      "cnn": {
+        "auroc": 0.5751,
+        "f1": 0.1905,
+        "balanced_acc": 0.5446,
+        "brier": 0.1517,
+        "threshold": 0.34
+      },
+      "har_logistic": {
+        "auroc": 0.773,
+        "f1": 0.4,
+        "balanced_acc": 0.6994,
+        "brier": 0.2253,
+        "threshold": 0.51
+      }
+    },
+    {
+      "quarter": 7,
+      "q_start": "2023-07-01",
+      "q_end": "2023-10-01",
+      "n_train": 8273,
+      "n_test": 675,
+      "cnn": {
+        "auroc": 0.5325,
+        "f1": 0.129,
+        "balanced_acc": 0.5365,
+        "brier": 0.1188,
+        "threshold": 0.32
+      },
+      "har_logistic": {
+        "auroc": 0.6514,
+        "f1": 0.2125,
+        "balanced_acc": 0.6186,
+        "brier": 0.2277,
+        "threshold": 0.5
+      }
+    },
+    {
+      "quarter": 8,
+      "q_start": "2023-10-01",
+      "q_end": "2023-12-31",
+      "n_train": 8948,
+      "n_test": 625,
+      "cnn": {
+        "auroc": 0.5687,
+        "f1": 0.137,
+        "balanced_acc": 0.5222,
+        "brier": 0.1519,
+        "threshold": 0.34
+      },
+      "har_logistic": {
+        "auroc": 0.6723,
+        "f1": 0.1929,
+        "balanced_acc": 0.6147,
+        "brier": 0.2278,
+        "threshold": 0.47
+      }
+    }
+  ],
+  "pooled": {
+    "cnn": {
+      "auroc": 0.6104,
+      "f1": 0.4442,
+      "balanced_acc": 0.5629,
+      "brier": 0.22,
+      "threshold": 0.34
+    },
+    "har_logistic": {
+      "auroc": 0.7165,
+      "f1": 0.5368,
+      "balanced_acc": 0.6666,
+      "brier": 0.2365,
+      "threshold": 0.48
+    }
+  },
+  "config": {
+    "lookback_days": 60,
+    "forecast_horizon": 5,
+    "label_threshold_quantile": 0.75,
+    "label_lookback": 252,
+    "n_scales": 24,
+    "max_scale": 32.0,
+    "cwt_wavelet": "cmor1.5-1.0",
+    "sample_stride": 5,
+    "batch_size": 64,
+    "epochs": 20,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "patience": 4,
+    "normalization": "zscore_log1p"
+  },
+  "config_version": "5393b7b6",
+  "n_tickers": 52,
+  "n_predictions": 5200
+}
