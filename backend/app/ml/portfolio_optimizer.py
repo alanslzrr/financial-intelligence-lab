@@ -6,6 +6,16 @@ the production path keeps the notebook's main shape:
 - Ledoit-Wolf covariance
 - GA search
 - CP-SAT repair for hard constraints
+
+GA tuning note
+==============
+the notebook 03 experiment runs a
+*full* GA (~200 generations / 300 population / patience 50) to validate
+the ablation, that configuration is intentionally heavier and is not used
+at request time. keep the two sides independent on purpose — tightening
+backend defaults degrades the /rebalancing endpoint response time.
+
+see ``config/README.md`` ("optimizer tuning") for the full explanation.
 """
 from __future__ import annotations
 
@@ -28,17 +38,22 @@ logger = logging.getLogger(__name__)
 
 
 SCALE = 10_000
+# defaults mirror ConstraintsConfig (schemas/rebalancing.py) so any field
+# omitted from a RebalancingRequest falls back to the same value the API
+# schema declares. do not edit one side without the other.
 DEFAULT_CONSTRAINTS = {
     "max_weight_per_asset": 0.25,
     "min_weight_per_asset": 0.03,
     "max_weight_per_sector": 0.40,
-    "max_assets": 20,
-    "max_turnover": 0.50,
+    "max_assets": 15,
+    "max_turnover": 0.30,
 }
 
 
 class PortfolioOptimizer:
     def __init__(self) -> None:
+        # GA defaults target api latency (fast mode). notebook 03 overrides
+        # these for experiment runs via its own constants, not this class.
         self.algorithm = os.getenv("OPTIMIZATION_ALGORITHM", "genetic")
         self.generations = int(os.getenv("OPTIMIZATION_GENERATIONS", "120"))
         self.population_size = int(os.getenv("OPTIMIZATION_POPULATION", "120"))

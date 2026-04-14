@@ -32,6 +32,7 @@ class PortfolioState:
     sentiment_scores: dict[str, float]
     prediction_scores: dict[str, float]
     constraints: list[dict]
+    constraints_config: dict
     returns: pd.DataFrame
     ohlcv_frames: dict[str, pd.DataFrame]
 
@@ -64,6 +65,7 @@ class RebalancingAgent:
         self,
         portfolio_id: UUID,
         constraints: list[dict] | None = None,
+        constraints_config: dict | None = None,
         use_sentiment: bool = True,
         use_predictions: bool = True,
     ) -> PortfolioState:
@@ -128,6 +130,7 @@ class RebalancingAgent:
             sentiment_scores=sentiment_scores,
             prediction_scores=prediction_scores,
             constraints=constraints or [],
+            constraints_config=dict(constraints_config or {}),
             returns=returns,
             ohlcv_frames=ohlcv_frames,
         )
@@ -138,21 +141,27 @@ class RebalancingAgent:
         risk_free_rate: float = 0.02,
         objective: str = "sharpe",
     ) -> dict:
-        optimization_constraints = {
-            "per_asset": {
-                item["symbol"].upper(): {
-                    "min_weight": float(item.get("min_weight", 0.0)),
-                    "max_weight": float(item.get("max_weight", 1.0)),
-                }
-                for item in state.constraints
-            },
-            "current_weights": state.current_weights,
-            "signals": {
-                "sentiment": state.sentiment_scores,
-                "prediction": state.prediction_scores,
-            },
-            "risk_tolerance": self.risk_tolerance,
-        }
+        # start from the structural constraints that came in the request
+        # (max_weight_per_asset, max_turnover, max_assets, etc.). unknown
+        # keys are ignored by the optimizer normalizer.
+        optimization_constraints: dict = dict(state.constraints_config or {})
+        optimization_constraints.update(
+            {
+                "per_asset": {
+                    item["symbol"].upper(): {
+                        "min_weight": float(item.get("min_weight", 0.0)),
+                        "max_weight": float(item.get("max_weight", 1.0)),
+                    }
+                    for item in state.constraints
+                },
+                "current_weights": state.current_weights,
+                "signals": {
+                    "sentiment": state.sentiment_scores,
+                    "prediction": state.prediction_scores,
+                },
+                "risk_tolerance": self.risk_tolerance,
+            }
+        )
 
         result = self.optimizer.optimize(
             returns=state.returns,
@@ -218,6 +227,7 @@ class RebalancingAgent:
         self,
         portfolio_id: UUID,
         constraints: list[dict] | None = None,
+        constraints_config: dict | None = None,
         use_sentiment: bool = True,
         use_predictions: bool = True,
         risk_free_rate: float = 0.02,
@@ -226,6 +236,7 @@ class RebalancingAgent:
         state = self.perceive(
             portfolio_id=portfolio_id,
             constraints=constraints,
+            constraints_config=constraints_config,
             use_sentiment=use_sentiment,
             use_predictions=use_predictions,
         )

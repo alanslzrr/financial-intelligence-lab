@@ -30,6 +30,7 @@ class RebalancingService:
         state, actions, optimization = agent.recommend(
             portfolio_id=portfolio_id,
             constraints=[constraint.model_dump() for constraint in request.constraints],
+            constraints_config=request.constraints_config.model_dump(),
             use_sentiment=request.use_sentiment,
             use_predictions=request.use_predictions,
         )
