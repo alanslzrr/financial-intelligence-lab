@@ -12,9 +12,6 @@ class SentimentScore(Base):
                 server_default=text("gen_random_uuid()"))
     asset_id = Column(UUID(as_uuid=True), ForeignKey("assets.id", ondelete="CASCADE"),
                       nullable=False)
-    event_id = Column(UUID(as_uuid=True),
-                      ForeignKey("financial_events.id", ondelete="SET NULL"),
-                      nullable=True)
     score = Column(Numeric(6, 4), nullable=False)
     label = Column(String(20), nullable=False)
     confidence = Column(Numeric(5, 4), nullable=True)
@@ -25,4 +22,3 @@ class SentimentScore(Base):
 
     # relationships
     asset = relationship("Asset", backref="sentiment_scores")
-    event = relationship("FinancialEvent", back_populates="sentiment_scores")

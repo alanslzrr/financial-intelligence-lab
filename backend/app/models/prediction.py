@@ -12,9 +12,6 @@ class Prediction(Base):
                 server_default=text("gen_random_uuid()"))
     asset_id = Column(UUID(as_uuid=True), ForeignKey("assets.id", ondelete="CASCADE"),
                       nullable=False)
-    event_id = Column(UUID(as_uuid=True),
-                      ForeignKey("financial_events.id", ondelete="SET NULL"),
-                      nullable=True)
     model_name = Column(String(50), nullable=False)
     horizon_days = Column(Integer, nullable=False)
     predicted_price = Column(Numeric(12, 4), nullable=False)
@@ -25,4 +22,3 @@ class Prediction(Base):
 
     # relationships
     asset = relationship("Asset", backref="predictions")
-    event = relationship("FinancialEvent", back_populates="predictions")

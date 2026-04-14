@@ -14,9 +14,6 @@ class RebalancingRecommendation(Base):
     portfolio_id = Column(UUID(as_uuid=True),
                           ForeignKey("portfolios.id", ondelete="CASCADE"),
                           nullable=False)
-    event_id = Column(UUID(as_uuid=True),
-                      ForeignKey("financial_events.id", ondelete="SET NULL"),
-                      nullable=True)
     current_weights = Column(JSONB, nullable=False)
     recommended_weights = Column(JSONB, nullable=False)
     trades = Column(JSONB, nullable=False)
@@ -31,5 +28,3 @@ class RebalancingRecommendation(Base):
 
     # relationships
     portfolio = relationship("Portfolio", backref="rebalancing_recommendations")
-    event = relationship("FinancialEvent",
-                         back_populates="rebalancing_recommendations")

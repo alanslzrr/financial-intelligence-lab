@@ -19,11 +19,9 @@ from app.models.asset import Asset, AssetPrice, AssetType
 from app.models.analysis import Analysis, AnalysisRequest, AnalysisType, AnalysisStatus
 
 # ai models
-from app.models.financial_event import FinancialEvent
 from app.models.sentiment_score import SentimentScore
 from app.models.prediction import Prediction
 from app.models.rebalancing_recommendation import RebalancingRecommendation
-from app.models.document_extraction import DocumentExtraction
 from app.models.task_tracking import TaskTracking
 
 __all__ = [
@@ -47,10 +45,8 @@ __all__ = [
     "AnalysisType",
     "AnalysisStatus",
     # ai module
-    "FinancialEvent",
     "SentimentScore",
     "Prediction",
     "RebalancingRecommendation",
-    "DocumentExtraction",
     "TaskTracking",
 ]
