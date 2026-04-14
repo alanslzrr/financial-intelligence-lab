@@ -31,8 +31,8 @@ from app.models import (
     Operation,
     Asset, AssetPrice,
     Analysis, AnalysisRequest,
-    FinancialEvent, SentimentScore, Prediction,
-    RebalancingRecommendation, DocumentExtraction, TaskTracking,
+    SentimentScore, Prediction,
+    RebalancingRecommendation, TaskTracking,
 )
 
 # this is the alembic config object which gives us
