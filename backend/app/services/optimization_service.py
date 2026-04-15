@@ -40,7 +40,6 @@ class OptimizationService:
 
         return OptimizationResponse(
             portfolio_id=portfolio_id,
-            algorithm=request.algorithm,
             weights=[
                 AssetWeight(symbol=symbol, weight=weight)
                 for symbol, weight in result["weights"].items()
