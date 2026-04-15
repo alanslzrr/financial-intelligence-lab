@@ -192,8 +192,10 @@ class PortfolioOptimizer:
         else:
             prediction_z = np.zeros(len(symbols), dtype=float)
 
+        # full pipeline weights are the winner of the notebook 03 grid search
+        # on training 2020-2021: tech=0.35, sent=0.60, pred=0.05.
         if has_sentiment and has_prediction:
-            return 0.30 * tech_z + 0.55 * sentiment_z + 0.15 * prediction_z
+            return 0.35 * tech_z + 0.60 * sentiment_z + 0.05 * prediction_z
         if has_sentiment:
             return 0.67 * tech_z + 0.33 * sentiment_z
         if has_prediction:
