@@ -24,7 +24,6 @@ const ROUTE_LABELS: Record<string, string> = {
   prediction: "Prediction",
   optimization: "Optimization",
   rebalancing: "Rebalancing",
-  documents: "Documents",
 }
 
 function toLabel(segment: string): string {
