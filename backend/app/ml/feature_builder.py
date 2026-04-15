@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import logging
 from typing import Iterable
 
 import numpy as np
 import pandas as pd
+
+
+logger = logging.getLogger(__name__)
 
 
 MACRO_COLUMNS = [
@@ -56,7 +60,8 @@ def _prepare_macro(macro: pd.DataFrame | None, index: pd.Index) -> pd.DataFrame 
         return None
 
     frame = frame[available].reindex(index).ffill()
-    frame.columns = [f"macro_{column.lower()}" for column in frame.columns]
+    # names match the contract written by notebook 02 (macro_DFF, macro_DGS10, …)
+    frame.columns = [f"macro_{column}" for column in frame.columns]
     return frame
 
 
@@ -124,7 +129,18 @@ def compute_obv(df: pd.DataFrame) -> pd.Series:
     return (direction * df["volume"]).cumsum()
 
 
-def build_features(df: pd.DataFrame, macro: pd.DataFrame | None = None) -> pd.DataFrame:
+def build_features(
+    df: pd.DataFrame,
+    macro: pd.DataFrame | None = None,
+    include_target: bool = True,
+) -> pd.DataFrame:
+    """build the feature matrix for one ticker.
+
+    With ``include_target=True`` (default, training) the last HORIZON rows get
+    dropped because ``target_5d = shift(-5)`` is NaN there. For live inference
+    pass ``include_target=False`` — we need the latest row and we won't train
+    anything on it anyway.
+    """
     frame = _prepare_frame(df)
     features = pd.DataFrame(index=frame.index)
 
@@ -158,7 +174,8 @@ def build_features(df: pd.DataFrame, macro: pd.DataFrame | None = None) -> pd.Da
         for column in macro_features.columns:
             features[column] = macro_features[column]
 
-    features["target_5d"] = frame["close"].pct_change(5).shift(-5)
+    if include_target:
+        features["target_5d"] = frame["close"].pct_change(5).shift(-5)
     return features.dropna().copy()
 
 
@@ -166,9 +183,39 @@ def feature_columns_from_frame(feature_frame: pd.DataFrame) -> list[str]:
     return [column for column in feature_frame.columns if column != "target_5d"]
 
 
-def align_feature_columns(frame: pd.DataFrame, columns: Iterable[str]) -> pd.DataFrame:
+def align_feature_columns(
+    frame: pd.DataFrame,
+    columns: Iterable[str],
+    *,
+    strict: bool = False,
+) -> pd.DataFrame:
+    """Reorder ``frame`` to match ``columns`` exactly.
+
+    With ``strict=True`` (live inference), raise if anything is missing —
+    we'd rather fall back to a cached prediction than quietly feed the
+    model zeroed-out features. With ``strict=False`` (notebooks, tests)
+    missing columns are filled with 0.0 to keep older code running.
+    """
+    requested = list(columns)
+    missing = [column for column in requested if column not in frame.columns]
+
+    if missing:
+        if strict:
+            logger.error(
+                "align_feature_columns strict-mode missing columns: %s",
+                missing,
+            )
+            raise ValueError(
+                f"missing required feature columns: {missing}. "
+                "the caller was invoked with strict=True; refusing to "
+                "silently fill with 0.0."
+            )
+        logger.debug(
+            "align_feature_columns filling missing columns with 0.0: %s",
+            missing,
+        )
+
     ordered = frame.copy()
-    for column in columns:
-        if column not in ordered.columns:
-            ordered[column] = 0.0
-    return ordered[list(columns)]
+    for column in missing:
+        ordered[column] = 0.0
+    return ordered[requested]

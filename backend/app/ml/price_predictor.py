@@ -41,6 +41,13 @@ class PredictionResult:
     source: str
 
 
+@dataclass
+class _TickerArtifacts:
+    model: "LSTMPredictor"
+    scaler: object  # sklearn StandardScaler; opaque here
+    feature_columns: list[str]
+
+
 class LSTMPredictor(nn.Module):
     def __init__(
         self,
@@ -72,16 +79,26 @@ class PricePredictor:
         self.horizon = int(os.getenv("PREDICTION_HORIZON_DAYS", "5"))
         self.lookback = int(os.getenv("PREDICTION_LOOKBACK_DAYS", "60"))
         self.device = torch.device("cpu")
-        self._model: LSTMPredictor | None = None
-        self._scaler = None
-        self._feature_columns: list[str] | None = None
+
+        # key missing → we haven't tried to load it yet.
+        # key present, value None → we tried and there's nothing on disk; use the fallback.
+        self._ticker_cache: dict[str, _TickerArtifacts | None] = {}
+
         self._artifact_predictions: pd.DataFrame | None = None
         self._validation_metrics: dict | None = None
-        self._model_loaded = False
+        self._macro_frame: pd.DataFrame | None = None
+        self._macro_loaded = False
 
     @property
-    def model_dir(self) -> Path:
+    def model_root(self) -> Path:
         return ML_MODELS_ROOT / "lstm"
+
+    def _model_dir_for(self, symbol: str) -> Path:
+        return self.model_root / symbol.upper()
+
+    @property
+    def macro_path(self) -> Path:
+        return DATASETS_ROOT / "macro" / "macro_data.csv"
 
     @property
     def artifact_path(self) -> Path:
@@ -91,39 +108,78 @@ class PricePredictor:
     def metrics_path(self) -> Path:
         return DATASETS_ROOT / "predictions" / "validation_metrics.json"
 
-    def _load_model(self) -> None:
-        """load model once and cache in memory."""
-        if self._model_loaded:
-            return
+    def _load_macro_frame(self) -> pd.DataFrame | None:
+        """load ``macro_data.csv`` once and cache it for every prediction."""
+        if self._macro_loaded:
+            return self._macro_frame
 
-        self._model_loaded = True
-        model_path = self.model_dir / "model.pt"
-        scaler_path = self.model_dir / "scaler.pkl"
-        features_path = self.model_dir / "feature_columns.json"
+        self._macro_loaded = True
+        if not self.macro_path.exists():
+            logger.warning(
+                "macro file not found at %s; live predictions will fall back "
+                "to the cached artifact parquet instead of running the lstm",
+                self.macro_path,
+            )
+            return None
 
-        if not model_path.exists() or not scaler_path.exists():
-            logger.info("lstm model artifacts not found in %s; using cached notebook outputs", self.model_dir)
-            return
+        try:
+            frame = pd.read_csv(self.macro_path)
+            self._macro_frame = frame
+            logger.info("loaded macro frame from %s (%d rows)", self.macro_path, len(frame))
+        except Exception as exc:
+            logger.warning("failed to load macro frame from %s: %s", self.macro_path, exc)
+            self._macro_frame = None
+        return self._macro_frame
+
+    def _load_ticker_artifacts(self, symbol: str) -> _TickerArtifacts | None:
+        """lazy-load ``ml_models/lstm/{SYMBOL}/`` and cache in memory."""
+        symbol = symbol.upper()
+        if symbol in self._ticker_cache:
+            return self._ticker_cache[symbol]
+
+        ticker_dir = self._model_dir_for(symbol)
+        model_path = ticker_dir / "model.pt"
+        scaler_path = ticker_dir / "scaler.pkl"
+        features_path = ticker_dir / "feature_columns.json"
+
+        if not model_path.exists() or not scaler_path.exists() or not features_path.exists():
+            logger.info(
+                "no per-ticker artifacts for %s under %s; using cached notebook outputs",
+                symbol,
+                ticker_dir,
+            )
+            self._ticker_cache[symbol] = None
+            return None
 
         try:
             import joblib
 
             state = torch.load(model_path, map_location=self.device, weights_only=True)
             input_size = int(state["lstm.weight_ih_l0"].shape[1])
-            self._model = LSTMPredictor(input_size=input_size)
-            self._model.load_state_dict(state)
-            self._model.eval()
-            self._scaler = joblib.load(scaler_path)
+            model = LSTMPredictor(input_size=input_size)
+            model.load_state_dict(state)
+            model.eval()
+            scaler = joblib.load(scaler_path)
+            feature_columns = json.loads(features_path.read_text())
 
-            if features_path.exists():
-                self._feature_columns = json.loads(features_path.read_text())
-
-            logger.info("loaded persisted lstm model from %s", model_path)
+            artifacts = _TickerArtifacts(
+                model=model,
+                scaler=scaler,
+                feature_columns=list(feature_columns),
+            )
+            self._ticker_cache[symbol] = artifacts
+            logger.info(
+                "loaded per-ticker lstm for %s from %s (input_size=%d, cols=%d)",
+                symbol,
+                model_path,
+                input_size,
+                len(feature_columns),
+            )
+            return artifacts
         except Exception as exc:
-            logger.warning("failed to load persisted lstm model: %s", exc)
-            self._model = None
-            self._scaler = None
-            self._feature_columns = None
+            logger.warning("failed to load per-ticker lstm for %s: %s", symbol, exc)
+            self._ticker_cache[symbol] = None
+            return None
 
     def _load_artifacts(self) -> None:
         if self._artifact_predictions is None and self.artifact_path.exists():
@@ -196,25 +252,36 @@ class PricePredictor:
         return frame
 
     def predict_return(self, symbol: str, ohlcv_data: pd.DataFrame) -> PredictionResult:
-        self._load_model()
+        symbol = symbol.upper()
         frame = self._prepare_ohlcv(ohlcv_data)
 
-        if self._model is None or self._scaler is None:
+        artifacts = self._load_ticker_artifacts(symbol)
+        if artifacts is None:
             return self._artifact_prediction(symbol, frame)
 
         try:
-            feature_frame = build_features(frame)
+            macro_frame = self._load_macro_frame()
+            # include_target=False so the last HORIZON rows (which have no
+            # label yet) stay in the frame — inference needs the most recent
+            # row, training doesn't.
+            feature_frame = build_features(frame, macro=macro_frame, include_target=False)
             if len(feature_frame) < self.lookback:
                 return self._artifact_prediction(symbol, frame)
 
-            feature_columns = self._feature_columns or feature_columns_from_frame(feature_frame)
-            feature_input = align_feature_columns(feature_frame, feature_columns)
+            # strict=True — if any column the model was trained on isn't
+            # here right now, drop to the parquet fallback instead of
+            # feeding the model a zeroed-out feature.
+            feature_input = align_feature_columns(
+                feature_frame,
+                artifacts.feature_columns,
+                strict=True,
+            )
             sequence = feature_input.tail(self.lookback).to_numpy(dtype=np.float32)
-            sequence = self._scaler.transform(sequence)
+            sequence = artifacts.scaler.transform(sequence)
 
             with torch.no_grad():
                 tensor = torch.tensor(sequence, dtype=torch.float32, device=self.device).unsqueeze(0)
-                predicted_return = float(self._model(tensor).cpu().item())
+                predicted_return = float(artifacts.model(tensor).cpu().item())
 
             rmse, mae = self._metrics_for_symbol(symbol)
             logger.info("prediction source=persisted_lstm_model ticker=%s", symbol)
@@ -224,6 +291,14 @@ class PricePredictor:
                 mae=mae,
                 source="persisted_lstm_model",
             )
+        except ValueError as exc:
+            # strict-mode missing columns → log loud and fall back
+            logger.warning(
+                "lstm inference aborted for %s due to missing features: %s",
+                symbol,
+                exc,
+            )
+            return self._artifact_prediction(symbol, frame)
         except Exception as exc:
             logger.warning("lstm inference failed for %s: %s", symbol, exc)
             return self._artifact_prediction(symbol, frame)
