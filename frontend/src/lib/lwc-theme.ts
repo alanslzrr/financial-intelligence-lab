@@ -68,10 +68,10 @@ export function resolveColors(): LwcColors {
     foreground: resolveVar("--foreground"),
     border: resolveVar("--border"),
     mutedForeground: resolveVar("--muted-foreground"),
-    chart1: resolveVar("--chart-1"),
-    chart2: resolveVar("--chart-2"),
-    chart3: resolveVar("--chart-3"),
-    chart4: resolveVar("--chart-4"),
+    chart1: "#2962FF",
+    chart2: "#26a69a",
+    chart3: "#ef5350",
+    chart4: "#ab47bc",
   }
 }
 
