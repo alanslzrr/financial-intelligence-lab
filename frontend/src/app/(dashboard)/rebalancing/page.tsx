@@ -92,7 +92,7 @@ export default function RebalancingPage() {
               max={1}
               step={0.01}
               value={riskTolerance}
-              onValueChange={(val) => setRiskTolerance(val)}
+              onValueChange={(val) => setRiskTolerance(Array.isArray(val) ? [...val] : [val])}
               className="max-w-xs"
             />
             <div className="flex justify-between max-w-xs">
