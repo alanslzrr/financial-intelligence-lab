@@ -1,49 +1,51 @@
-"use client"
+import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 
-import * as React from "react"
 import { cn } from "@/lib/utils"
-
-interface SliderProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange"> {
-  value?: number[]
-  defaultValue?: number[]
-  min?: number
-  max?: number
-  step?: number
-  onValueChange?: (value: number[]) => void
-}
 
 function Slider({
   className,
-  value,
   defaultValue,
+  value,
   min = 0,
   max = 100,
-  step = 1,
-  onValueChange,
   ...props
-}: SliderProps) {
-  const currentValue = value?.[0] ?? defaultValue?.[0] ?? min
+}: SliderPrimitive.Root.Props) {
+  const _values = Array.isArray(value)
+    ? value
+    : Array.isArray(defaultValue)
+      ? defaultValue
+      : [min, max]
 
   return (
-    <div className={cn("relative flex w-full touch-none items-center select-none", className)}>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={currentValue}
-        onChange={(e) => onValueChange?.([Number(e.target.value)])}
-        className="h-1 w-full cursor-pointer appearance-none rounded-full bg-muted outline-none
-          [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none
-          [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border
-          [&::-webkit-slider-thumb]:border-ring [&::-webkit-slider-thumb]:bg-white
-          [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:appearance-none
-          [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border
-          [&::-moz-range-thumb]:border-ring [&::-moz-range-thumb]:bg-white"
-        {...props}
-      />
-    </div>
+    <SliderPrimitive.Root
+      className={cn("data-horizontal:w-full data-vertical:h-full", className)}
+      data-slot="slider"
+      defaultValue={defaultValue}
+      value={value}
+      min={min}
+      max={max}
+      thumbAlignment="edge"
+      {...props}
+    >
+      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
+        <SliderPrimitive.Track
+          data-slot="slider-track"
+          className="relative grow overflow-hidden rounded-full bg-input/90 select-none data-horizontal:h-2 data-horizontal:w-full data-vertical:h-full data-vertical:w-2"
+        >
+          <SliderPrimitive.Indicator
+            data-slot="slider-range"
+            className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+          />
+        </SliderPrimitive.Track>
+        {Array.from({ length: _values.length }, (_, index) => (
+          <SliderPrimitive.Thumb
+            data-slot="slider-thumb"
+            key={index}
+            className="block h-4 w-6 shrink-0 rounded-full bg-white shadow-md ring-1 ring-black/10 transition-[color,box-shadow,background-color] select-none not-dark:bg-clip-padding hover:ring-4 hover:ring-ring/30 focus-visible:ring-4 focus-visible:ring-ring/30 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 data-vertical:h-6 data-vertical:w-4"
+          />
+        ))}
+      </SliderPrimitive.Control>
+    </SliderPrimitive.Root>
   )
 }
 
