@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class OptimizationRequest(BaseModel):
@@ -21,3 +21,6 @@ class OptimizationResponse(BaseModel):
     expected_annual_return: float
     expected_annual_volatility: float
     sharpe_ratio: float
+    solver_status: str | None = None
+    constraint_violations: list[str] = Field(default_factory=list)
+    constraint_check_passed: bool = True
