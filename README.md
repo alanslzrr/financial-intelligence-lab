@@ -59,8 +59,9 @@ The notebooks are the main research path of the project.
 | `03_portfolio_optimization.ipynb` | Build the optimizer with GA and CP SAT repair | Rebalancing outputs and portfolio metrics | Complete |
 | `04_volatility_prediction.ipynb` | Explore the visual module through volatility forecasting | Volatility forecasts and baseline comparison | Complete |
 | `05_ablation_experiment.ipynb` | Measure the integrated system with statistical testing | Bootstrap results, final comparisons, figures | Complete |
+| `06_visual_regime_module.ipynb` | Extend the visual line into volatility regime detection | Regime predictions and HAR-logistic comparison | Complete |
 
-In practice, the notebooks are where the project becomes concrete. They let me move from a general idea about AI in finance to a sequence of experiments with saved outputs and comparable results.
+In practice, the notebooks are where the project becomes concrete. Notebooks 00 to 05 are the central portfolio pipeline. Notebook 06 is a visual extension that helps close the computer vision part of the work, but it does not feed into the portfolio ablation.
 
 ## From Research to Product
 
@@ -95,7 +96,7 @@ The application layer is there to make the project easier to inspect and demonst
 | Rebalancing | Active | Constrained rebalancing plans |
 | Analysis | Active | AI assisted summaries |
 | Volatility | Experimental | Runtime exists in backend, but it is not part of the main demo flow |
-| Documents | Legacy | Placeholder route, not an active module |
+| Documents / OCR | Legacy | Abandoned research path; kept only as project context, not as an active module |
 
 ## Tech Stack
 
