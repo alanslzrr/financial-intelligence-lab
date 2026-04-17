@@ -2,7 +2,7 @@
 
 import type { OperationStats } from "@/types"
 import { StatCard } from "@/components/shared/stat-card"
-import { formatCurrency, formatNumber } from "@/lib/formatters"
+import { formatCurrency } from "@/lib/formatters"
 
 interface OperationStatsProps {
   stats: OperationStats
