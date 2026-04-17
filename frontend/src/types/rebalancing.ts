@@ -29,4 +29,7 @@ export interface RebalancingResponse {
   all_constraints_satisfied: boolean
   objective: string
   reasoning: string | null
+  solver_status: string | null
+  constraint_violations: string[]
+  constraint_check_passed: boolean
 }

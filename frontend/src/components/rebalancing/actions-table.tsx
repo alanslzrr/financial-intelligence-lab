@@ -128,17 +128,29 @@ export function ActionsTable({ data }: ActionsTableProps) {
                 {buyCount} buy · {sellCount} sell · {holdCount} hold
               </p>
               <div className="mt-2 flex items-center gap-1">
-                {data.all_constraints_satisfied ? (
+                {data.all_constraints_satisfied && data.constraint_check_passed ? (
                   <>
                     <CheckCircle2 className="size-3.5 text-emerald-500" />
-                    <span className="text-[10px] text-emerald-600">All constraints satisfied</span>
+                    <span className="text-[10px] text-emerald-600">Constraints certified</span>
                   </>
                 ) : (
                   <>
                     <AlertTriangle className="size-3.5 text-amber-500" />
-                    <span className="text-[10px] text-amber-600">Some constraints relaxed</span>
+                    <span className="text-[10px] text-amber-600">Constraints need review</span>
                   </>
                 )}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {data.solver_status && (
+                  <Badge variant="outline" className="text-[10px]">
+                    {data.solver_status}
+                  </Badge>
+                )}
+                {data.constraint_violations.map((violation) => (
+                  <Badge key={violation} variant="secondary" className="text-[10px]">
+                    {violation}
+                  </Badge>
+                ))}
               </div>
             </CardContent>
           </Card>
