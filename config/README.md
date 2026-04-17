@@ -29,7 +29,7 @@ ML_MODELS_PATH=./ml_models
 DATASETS_PATH=./resources/datasets
 
 # optimizer tuning (optional — defaults target api latency)
-# notebook 03 runs a "full" GA at 200/300/50 for experiment validation;
+# notebook 03 runs a "full" GA at 300/200/50 for experiment validation;
 # the backend defaults below are the "fast" GA tuned for live endpoints.
 OPTIMIZATION_GENERATIONS=120
 OPTIMIZATION_POPULATION=120
