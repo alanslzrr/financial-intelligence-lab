@@ -15,4 +15,7 @@ export interface OptimizationResponse {
   expected_annual_return: number
   expected_annual_volatility: number
   sharpe_ratio: number
+  solver_status: string | null
+  constraint_violations: string[]
+  constraint_check_passed: boolean
 }

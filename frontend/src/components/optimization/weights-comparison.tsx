@@ -1,6 +1,6 @@
 "use client"
 
-import { Info } from "lucide-react"
+import { CheckCircle2, Info, AlertTriangle } from "lucide-react"
 import {
   BarChart,
   Bar,
@@ -30,6 +30,7 @@ import {
   TooltipContent,
   TooltipProvider,
 } from "@/components/ui/tooltip"
+import { Badge } from "@/components/ui/badge"
 import type { OptimizationResponse } from "@/types"
 
 interface WeightsComparisonProps {
@@ -125,6 +126,35 @@ export function WeightsComparison({ data }: WeightsComparisonProps) {
           </Card>
         </div>
       </TooltipProvider>
+
+      <Card>
+        <CardContent className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            {data.constraint_check_passed ? (
+              <CheckCircle2 className="size-4 text-emerald-500" />
+            ) : (
+              <AlertTriangle className="size-4 text-amber-500" />
+            )}
+            <span className="text-sm">
+              {data.constraint_check_passed
+                ? "Constraints certified"
+                : "Constraints need review"}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {data.solver_status && (
+              <Badge variant="outline" className="text-[10px]">
+                {data.solver_status}
+              </Badge>
+            )}
+            {data.constraint_violations.map((violation) => (
+              <Badge key={violation} variant="secondary" className="text-[10px]">
+                {violation}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="pb-2">
