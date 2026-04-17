@@ -13,4 +13,6 @@ export interface SentimentResponse {
   overall_label: string
   news_count: number
   items: NewsItem[]
+  data_source: "finnhub_live" | "local_json" | "parquet_cache" | "empty"
+  as_of_date: string | null
 }

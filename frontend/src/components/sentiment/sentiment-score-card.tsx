@@ -6,6 +6,13 @@ interface SentimentScoreCardProps {
   data: SentimentResponse
 }
 
+const SOURCE_LABELS: Record<SentimentResponse["data_source"], string> = {
+  finnhub_live: "Finnhub live",
+  local_json: "Local news cache",
+  parquet_cache: "Notebook cache",
+  empty: "No source",
+}
+
 export function SentimentScoreCard({ data }: SentimentScoreCardProps) {
   return (
     <Card>
@@ -21,6 +28,9 @@ export function SentimentScoreCard({ data }: SentimentScoreCardProps) {
           </span>
           <div className="mb-1 flex flex-col gap-1">
             <Badge variant="secondary">{data.overall_label}</Badge>
+            <Badge variant="outline" className="text-[10px]">
+              {SOURCE_LABELS[data.data_source]}
+            </Badge>
             <span className="text-xs text-muted-foreground font-mono">
               {data.symbol}
             </span>
@@ -33,6 +43,14 @@ export function SentimentScoreCard({ data }: SentimentScoreCardProps) {
           </span>{" "}
           news articles
         </p>
+        {data.as_of_date && (
+          <p className="text-xs text-muted-foreground">
+            Latest item:{" "}
+            <span className="font-mono text-foreground">
+              {new Date(data.as_of_date).toLocaleDateString()}
+            </span>
+          </p>
+        )}
       </CardContent>
     </Card>
   )
