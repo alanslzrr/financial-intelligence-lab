@@ -1,16 +1,13 @@
 "use client"
 
-import * as React from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { PlusIcon } from "lucide-react"
 
 import { portfolioCreateSchema, type PortfolioCreateInput } from "@/lib/validators"
 import { useCreatePortfolio } from "@/hooks/use-portfolios"
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -50,9 +47,9 @@ export function PortfolioCreateDialog({
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
-    watch,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<PortfolioCreateInput>({
@@ -64,7 +61,7 @@ export function PortfolioCreateDialog({
     },
   })
 
-  const currencyValue = watch("base_currency")
+  const currencyValue = useWatch({ control, name: "base_currency" })
 
   const onSubmit = async (values: PortfolioCreateInput) => {
     try {

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { format } from "date-fns"
@@ -48,9 +48,9 @@ export function OperationForm({
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
-    watch,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<OperationCreateInput>({
@@ -67,8 +67,8 @@ export function OperationForm({
     },
   })
 
-  const portfolioId = watch("portfolio_id")
-  const operationType = watch("operation_type")
+  const portfolioId = useWatch({ control, name: "portfolio_id" })
+  const operationType = useWatch({ control, name: "operation_type" })
 
   React.useEffect(() => {
     if (defaultPortfolioId) {
