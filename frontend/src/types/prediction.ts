@@ -19,4 +19,5 @@ export interface PredictionResponse {
   forecasts: PriceForecast[]
   mae: number | null
   rmse: number | null
+  source: string | null
 }

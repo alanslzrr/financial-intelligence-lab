@@ -50,6 +50,12 @@ const HORIZONS = [
   { value: "5", label: "5 days" },
 ]
 
+const SOURCE_LABELS: Record<string, string> = {
+  persisted_lstm_model: "Persisted LSTM",
+  artifact_prediction_table: "Notebook artifact",
+  naive_5d_return_fallback: "Naive fallback",
+}
+
 export default function PredictionPage() {
   const [symbol, setSymbol] = React.useState("")
   const [horizon, setHorizon] = React.useState("5")
@@ -185,6 +191,11 @@ export default function PredictionPage() {
                   <Badge variant="secondary" className="font-mono uppercase text-[10px]">
                     LSTM
                   </Badge>
+                  {data.source && (
+                    <Badge variant="outline" className="text-[10px]">
+                      {SOURCE_LABELS[data.source] ?? data.source}
+                    </Badge>
+                  )}
                   <Badge variant="outline" className="text-[10px]">
                     {data.horizon_days} days
                   </Badge>
@@ -290,7 +301,8 @@ export default function PredictionPage() {
       )}
 
       <p className="text-xs text-muted-foreground">
-        Predictions are generated using machine learning models. Results are for
+        The source badge tells you whether this came from the persisted LSTM,
+        a notebook artifact, or the last-resort naive fallback. Results are for
         informational purposes only and do not constitute financial advice.
       </p>
     </div>
