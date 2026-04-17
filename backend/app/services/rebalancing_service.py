@@ -63,6 +63,9 @@ class RebalancingService:
         sharpe_before = optimization.get("current_sharpe_ratio")
         sharpe_after = optimization.get("sharpe_ratio")
         constraints_ok = optimization.get("all_constraints_satisfied", True)
+        solver_status = optimization.get("solver_status")
+        constraint_violations = optimization.get("constraint_violations", [])
+        constraint_check_passed = optimization.get("constraint_check_passed", constraints_ok)
 
         # build dynamic reasoning
         signal_text = ", ".join(active_signals)
@@ -74,7 +77,7 @@ class RebalancingService:
                 f"Sharpe ratio {direction} from {sharpe_before:.3f} to {sharpe_after:.3f}."
             )
         if not constraints_ok:
-            parts.append("Some constraints could not be fully satisfied.")
+            parts.append("Some constraints could not be fully certified.")
         reasoning = " ".join(parts)
 
         return RebalancingResponse(
@@ -88,4 +91,7 @@ class RebalancingService:
             all_constraints_satisfied=constraints_ok,
             objective="sharpe",
             reasoning=reasoning,
+            solver_status=solver_status,
+            constraint_violations=constraint_violations,
+            constraint_check_passed=constraint_check_passed,
         )

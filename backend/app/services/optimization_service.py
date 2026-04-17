@@ -47,4 +47,7 @@ class OptimizationService:
             expected_annual_return=result["expected_annual_return"],
             expected_annual_volatility=result["expected_annual_volatility"],
             sharpe_ratio=result["sharpe_ratio"],
+            solver_status=result.get("solver_status"),
+            constraint_violations=result.get("constraint_violations", []),
+            constraint_check_passed=result.get("constraint_check_passed", True),
         )
