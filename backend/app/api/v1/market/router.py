@@ -7,8 +7,8 @@ we expose:
 - GET /prices/{symbol}/current: get current price
 - GET /prices/{symbol}/historical: get historical prices
 
-these endpoints are public and do not require authentication.
-we get data from alpha vantage api and cache it in the local database.
+search and price endpoints are public. creating catalog assets requires an
+active user because it mutates local state.
 """
 from typing import List, Optional
 from datetime import datetime
@@ -17,7 +17,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
-from app.middleware.dependencies import get_db, get_optional_user
+from app.middleware.dependencies import get_current_active_user, get_db
 from app.repositories.asset import AssetRepository
 from app.services.market_service import MarketDataService
 from app.schemas.market import (
@@ -196,7 +196,8 @@ def create_asset(
     currency: str = Query("USD", min_length=3, max_length=3, description="Moneda (ISO 4217)"),
     exchange: Optional[str] = Query(None, description="Exchange/bolsa"),
     description: Optional[str] = Query(None, description="Descripción"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
 ):
     """
     creates a new asset in the catalog
