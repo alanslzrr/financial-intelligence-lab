@@ -1,6 +1,8 @@
-from pydantic import BaseModel, Field
-from datetime import datetime
+from datetime import date, datetime
+from typing import Literal
 from uuid import UUID
+
+from pydantic import BaseModel, Field
 
 
 class NewsItem(BaseModel):
@@ -24,6 +26,8 @@ class SentimentResponse(BaseModel):
     overall_label: str
     news_count: int
     items: list[NewsItem]
+    data_source: Literal["finnhub_live", "local_json", "parquet_cache", "empty"] = "empty"
+    as_of_date: date | None = None
 
 
 class SentimentScoreOut(BaseModel):

@@ -14,7 +14,9 @@ better than have a error or empty response)
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
+from typing import Literal
 
 import pandas as pd
 from sqlalchemy.orm import Session
@@ -123,7 +125,17 @@ class SentimentService:
         normalized = normalize_news_item(item, fetched_for="", fetched_via="direct")
         return normalized.to_basic_dict() if normalized is not None else None
 
-    def _build_response(self, symbol: str, items: list[NewsItem]) -> SentimentResponse:
+    def _as_of_date(self, items: list[NewsItem]) -> date | None:
+        if not items:
+            return None
+        return max(item.published_at for item in items).date()
+
+    def _build_response(
+        self,
+        symbol: str,
+        items: list[NewsItem],
+        data_source: Literal["finnhub_live", "local_json", "parquet_cache", "empty"],
+    ) -> SentimentResponse:
         if not items:
             return SentimentResponse(
                 symbol=symbol.upper(),
@@ -131,6 +143,8 @@ class SentimentService:
                 overall_label="neutral",
                 news_count=0,
                 items=[],
+                data_source="empty",
+                as_of_date=None,
             )
         overall_score = float(sum(item.sentiment_score or 0.0 for item in items) / max(len(items), 1))
         return SentimentResponse(
@@ -139,6 +153,8 @@ class SentimentService:
             overall_label=self._label_for_score(overall_score),
             news_count=len(items),
             items=items,
+            data_source=data_source,
+            as_of_date=self._as_of_date(items),
         )
 
     def get_symbol_sentiment_sync(self, symbol: str, limit: int = 10) -> SentimentResponse:
@@ -147,10 +163,10 @@ class SentimentService:
         if live_items:
             scored = self._score_raw_items(live_items, limit=limit)
             if scored:
-                return self._build_response(symbol, scored)
+                return self._build_response(symbol, scored, "finnhub_live")
 
         cached = self._cached_items(symbol, limit=limit)
-        return self._build_response(symbol, cached)
+        return self._build_response(symbol, cached, "parquet_cache")
 
     async def get_symbol_sentiment(self, symbol: str, limit: int = 10) -> SentimentResponse:
         # live-first: try Finnhub async, then JSON files, then parquet cache
@@ -162,7 +178,7 @@ class SentimentService:
         if live_items:
             scored = self._score_raw_items(live_items, limit=limit)
             if scored:
-                return self._build_response(symbol, scored)
+                return self._build_response(symbol, scored, "finnhub_live")
 
         # fallback: local JSON files
         candidate_files = [
@@ -176,11 +192,11 @@ class SentimentService:
             if raw_items:
                 scored = self._score_raw_items(raw_items, limit=limit)
                 if scored:
-                    return self._build_response(symbol, scored)
+                    return self._build_response(symbol, scored, "local_json")
 
         # last resort: parquet cache
         cached = self._cached_items(symbol, limit=limit)
-        return self._build_response(symbol, cached)
+        return self._build_response(symbol, cached, "parquet_cache")
 
     async def get_portfolio_sentiment(self, portfolio_id) -> dict:
         if self.portfolio_repo is None:
@@ -224,7 +240,7 @@ class SentimentService:
             label=response.overall_label,
             confidence=None,
             model_version="finbert-v1",
-            source="cached_dataset" if response.news_count else "none",
+            source=response.data_source if response.news_count else "none",
             source_text=response.items[0].headline if response.items else None,
         )
         self.db.add(sentiment)
