@@ -10,7 +10,7 @@ the production path keeps the notebook's main shape:
 GA tuning note
 ==============
 the notebook 03 experiment runs a
-*full* GA (~200 generations / 300 population / patience 50) to validate
+*full* GA (~300 generations / 200 population / patience 50) to validate
 the ablation, that configuration is intentionally heavier and is not used
 at request time. keep the two sides independent on purpose — tightening
 backend defaults degrades the /rebalancing endpoint response time.
@@ -45,7 +45,7 @@ DEFAULT_CONSTRAINTS = {
     "max_weight_per_asset": 0.25,
     "min_weight_per_asset": 0.03,
     "max_weight_per_sector": 0.40,
-    "max_assets": 15,
+    "max_assets": 20,
     "max_turnover": 0.30,
 }
 
@@ -305,7 +305,9 @@ class PortfolioOptimizer:
                 delta = model.NewIntVar(0, SCALE, f"delta_{index}")
                 model.AddAbsEquality(delta, weight_vars[index] - current)
                 turnover_terms.append(delta)
-            max_turnover = int(round(float(config["max_turnover"]) * SCALE * 2))
+            # Notebook 03 defines turnover as total absolute weight change:
+            # sum(abs(w_new - w_old)). Keep the runtime convention identical.
+            max_turnover = int(round(float(config["max_turnover"]) * SCALE))
             model.Add(sum(turnover_terms) <= max_turnover)
 
         objective_terms = []
@@ -341,6 +343,50 @@ class PortfolioOptimizer:
             "objective": solver.ObjectiveValue(),
         }
         return repaired, meta
+
+    def validate_constraints(
+        self,
+        weights: np.ndarray,
+        symbols: list[str],
+        current_weights: np.ndarray | None = None,
+        constraints: dict | None = None,
+    ) -> tuple[bool, list[str]]:
+        config = self._normalize_constraints(constraints)
+        bounds = self._weight_bounds(symbols, config)
+        sector_indices = self._sector_indices(symbols)
+        tolerance = 1e-4
+        violations: list[str] = []
+
+        total = float(np.sum(weights))
+        if abs(total - 1.0) > tolerance:
+            violations.append(f"budget_sum={total:.6f}")
+
+        active_count = int(np.count_nonzero(weights > tolerance))
+        if active_count > int(config["max_assets"]):
+            violations.append(f"cardinality={active_count}>{int(config['max_assets'])}")
+
+        for index, (symbol, weight) in enumerate(zip(symbols, weights)):
+            min_weight, max_weight = bounds[index]
+            if weight > max_weight + tolerance:
+                violations.append(f"{symbol}.max_weight={weight:.6f}>{max_weight:.6f}")
+            if weight > tolerance and weight < min_weight - tolerance:
+                violations.append(f"{symbol}.min_weight={weight:.6f}<{min_weight:.6f}")
+
+        sector_cap = float(config["max_weight_per_sector"])
+        for sector, indices in sector_indices.items():
+            if sector == "Unknown":
+                continue
+            sector_weight = float(np.sum(weights[indices]))
+            if sector_weight > sector_cap + tolerance:
+                violations.append(f"{sector}.sector_weight={sector_weight:.6f}>{sector_cap:.6f}")
+
+        if current_weights is not None:
+            turnover = float(np.abs(weights - current_weights).sum())
+            max_turnover = float(config["max_turnover"])
+            if turnover > max_turnover + tolerance:
+                violations.append(f"turnover={turnover:.6f}>{max_turnover:.6f}")
+
+        return not violations, violations
 
     def _objective_score(
         self,
@@ -578,6 +624,14 @@ class PortfolioOptimizer:
             constraints=config,
         )
 
+        constraint_check_passed, constraint_violations = self.validate_constraints(
+            weights=optimal_weights,
+            symbols=symbols,
+            current_weights=current_weights,
+            constraints=config,
+        )
+        solver_status = str(ga_meta["csp"]["status"])
+
         # use raw historical mean for display metrics (not signal-boosted mu)
         # so "expected return" reflects actual historical performance, not z-score signals
         expected_annual_return = float(np.dot(optimal_weights, historical_mean) * 252.0)
@@ -597,7 +651,12 @@ class PortfolioOptimizer:
             "sharpe_ratio": sharpe_ratio,
             "current_sharpe_ratio": current_sharpe,
             "solver_time_ms": ga_meta["csp"]["solve_time_ms"],
-            "all_constraints_satisfied": ga_meta["csp"]["status"] in {"optimal", "feasible"},
+            "all_constraints_satisfied": (
+                solver_status in {"optimal", "feasible"} and constraint_check_passed
+            ),
+            "solver_status": solver_status,
+            "constraint_check_passed": constraint_check_passed,
+            "constraint_violations": constraint_violations,
             "ga_meta": ga_meta,
             "signals": {
                 "technical": {symbol: float(technical_signal.get(symbol, 0.0)) for symbol in symbols},
