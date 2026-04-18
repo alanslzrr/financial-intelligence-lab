@@ -1,0 +1,17 @@
+.git
+.gitignore
+.gcloudignore
+.pytest_cache
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+
+config/.env
+frontend
+ml_models
+notebooks
+paper
+resources
+
+README.md
+docker-compose.yml

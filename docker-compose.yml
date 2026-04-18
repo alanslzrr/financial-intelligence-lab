@@ -31,7 +31,9 @@ services:
 
   # backend fastapi
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     command: sh -c "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8000"
     ports:
       - "8000:8000"
@@ -56,7 +58,9 @@ services:
 
   # celery worker para tareas default (rebalanceo)
   celery-worker-default:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     command: celery -A app.core.celery_app:celery_app worker -Q default -l info --concurrency=4
     env_file:
       - ./config/.env
@@ -79,7 +83,9 @@ services:
 
   # celery worker para tareas ML (baja concurrencia, memory-heavy)
   celery-worker-ml:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     command: celery -A app.core.celery_app:celery_app worker -Q ml -l info --concurrency=2
     env_file:
       - ./config/.env
@@ -107,7 +113,9 @@ services:
 
   # celery worker para ingesta de datos (IO-bound)
   celery-worker-ingestion:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     command: celery -A app.core.celery_app:celery_app worker -Q ingestion -l info --concurrency=2
     env_file:
       - ./config/.env
@@ -128,7 +136,9 @@ services:
 
   # flower: monitor de celery (opcional)
   flower:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     command: celery -A app.core.celery_app:celery_app flower --port=5555
     ports:
       - "5555:5555"
