@@ -1,6 +1,6 @@
 # Config
 
-All environment variables live in `config/.env`. this file is git-ignored because it contains api keys and secrets.
+Backend environment variables live in `config/.env`. this file is git-ignored because it contains api keys and secrets. The frontend keeps browser-facing variables in `frontend/.env.local`.
 
 ## How to set it up
 
@@ -24,7 +24,11 @@ REDIS_URL=redis://localhost:6379/0
 CELERY_BROKER_URL=redis://localhost:6379/0
 CELERY_RESULT_BACKEND=redis://localhost:6379/1
 
-# ml config
+# confg filesystem roots used by backend/app/core/paths.py
+RESOURCES_ROOT=./resources
+ML_MODELS_ROOT=./ml_models
+
+# legacy names kept only for older local scripts
 ML_MODELS_PATH=./ml_models
 DATASETS_PATH=./resources/datasets
 
@@ -50,3 +54,10 @@ ENVIRONMENT=development
 | finnhub | https://finnhub.io/register | 60 calls/min |
 | fred (notebook only) | https://fred.stlouisfed.org/docs/api/api_key.html | 120 calls/min |
 | openai | https://platform.openai.com/api-keys | pay as you go |
+
+## path variables
+
+The runtime services resolve datasets and model artifacts through
+`RESOURCES_ROOT` and `ML_MODELS_ROOT`. `DATASETS_PATH` and `ML_MODELS_PATH`
+are still accepted by settings for older scripts, but they are not the canonical
+path controls for the FastAPI services.
