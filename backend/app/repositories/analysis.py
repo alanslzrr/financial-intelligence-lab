@@ -20,7 +20,8 @@ class AnalysisRepository(BaseRepository[Analysis]):
 
     def get_cached_analysis(self, portfolio_id: Optional[UUID] = None,
                            asset_symbol: Optional[str] = None,
-                           analysis_type: Optional[AnalysisType] = None) -> Optional[Analysis]:
+                           analysis_type: Optional[AnalysisType] = None,
+                           user_id: Optional[UUID] = None) -> Optional[Analysis]:
         """
         get a valid cached analysis that hasnt expired
 
@@ -31,6 +32,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             portfolio_id: portfolio id (for portfolio analyses)
             asset_symbol: asset symbol (for asset analyses)
             analysis_type: type of analysis
+            user_id: owner of the cached analysis
 
         returns:
             valid analysis if found in cache
@@ -45,6 +47,8 @@ class AnalysisRepository(BaseRepository[Analysis]):
             query = query.filter(Analysis.asset_symbol == asset_symbol.upper())
         if analysis_type:
             query = query.filter(Analysis.analysis_type == analysis_type)
+        if user_id:
+            query = query.filter(Analysis.user_id == user_id)
 
         return query.first()
 
@@ -126,7 +130,8 @@ class AnalysisRepository(BaseRepository[Analysis]):
 
         return request
 
-    def get_by_portfolio(self, portfolio_id: UUID, limit: int = 10) -> list[Analysis]:
+    def get_by_portfolio(self, portfolio_id: UUID, limit: int = 10,
+                         user_id: Optional[UUID] = None) -> list[Analysis]:
         """
         get recent analyses for a portfolio
 
@@ -137,11 +142,15 @@ class AnalysisRepository(BaseRepository[Analysis]):
         returns:
             list of analyses ordered by date descending
         """
-        return self.db.query(Analysis).filter(
+        query = self.db.query(Analysis).filter(
             Analysis.portfolio_id == portfolio_id
-        ).order_by(Analysis.generated_at.desc()).limit(limit).all()
+        )
+        if user_id:
+            query = query.filter(Analysis.user_id == user_id)
+        return query.order_by(Analysis.generated_at.desc()).limit(limit).all()
 
-    def get_by_asset(self, asset_symbol: str, limit: int = 10) -> list[Analysis]:
+    def get_by_asset(self, asset_symbol: str, limit: int = 10,
+                     user_id: Optional[UUID] = None) -> list[Analysis]:
         """
         get recent analyses for an asset
 
@@ -152,6 +161,9 @@ class AnalysisRepository(BaseRepository[Analysis]):
         returns:
             list of analyses ordered by date descending
         """
-        return self.db.query(Analysis).filter(
+        query = self.db.query(Analysis).filter(
             Analysis.asset_symbol == asset_symbol.upper()
-        ).order_by(Analysis.generated_at.desc()).limit(limit).all()
+        )
+        if user_id:
+            query = query.filter(Analysis.user_id == user_id)
+        return query.order_by(Analysis.generated_at.desc()).limit(limit).all()
