@@ -24,7 +24,7 @@ numpy==1.26.2
 pyarrow==18.1.0
 
 # External APIs
-openai
+openai==2.30.0
 httpx==0.25.2
 
 # Redis / Task Queue
