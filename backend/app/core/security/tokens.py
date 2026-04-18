@@ -10,8 +10,26 @@ these tokens are different from jwt:
 we use python's secrets module which is cryptographically secure.
 """
 import secrets
+import hmac
+import hashlib
 from datetime import datetime, timedelta
 from typing import Tuple
+
+from app.core.config import settings
+
+
+def hash_refresh_token(refresh_token: str) -> str:
+    """
+    Hash a refresh token before it touches the database.
+
+    I still need deterministic lookup during refresh/logout, so this uses an
+    HMAC with the app secret instead of bcrypt's random salt.
+    """
+    return hmac.new(
+        settings.SECRET_KEY.encode("utf-8"),
+        refresh_token.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
 
 def generate_verification_token(length: int = 32) -> str:

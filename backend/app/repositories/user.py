@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.repositories.base import BaseRepository
 from app.models.user import User, UserProfile, UserSession
+from app.core.security.tokens import hash_refresh_token
 
 
 class UserRepository(BaseRepository[User]):
@@ -122,7 +123,7 @@ class UserRepository(BaseRepository[User]):
         """
         session = UserSession(
             user_id=user_id,
-            refresh_token=refresh_token,
+            refresh_token=hash_refresh_token(refresh_token),
             expires_at=expires_at
         )
         self.db.add(session)
@@ -141,7 +142,7 @@ class UserRepository(BaseRepository[User]):
             session if found, none otherwise
         """
         return self.db.query(UserSession).filter(
-            UserSession.refresh_token == refresh_token
+            UserSession.refresh_token == hash_refresh_token(refresh_token)
         ).first()
 
     def get_active_sessions(self, user_id: UUID) -> List[UserSession]:
@@ -213,7 +214,7 @@ class UserRepository(BaseRepository[User]):
         ).first()
 
         if session:
-            session.refresh_token = new_refresh_token
+            session.refresh_token = hash_refresh_token(new_refresh_token)
             session.last_used_at = datetime.utcnow()
             self.db.commit()
             self.db.refresh(session)
