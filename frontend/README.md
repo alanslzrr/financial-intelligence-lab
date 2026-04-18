@@ -1,14 +1,16 @@
 # Financial Intelligence Lab — Frontend
 
-Next.js 15 app (App Router) que consume el backend FastAPI del proyecto.
+Next.js 16 app (App Router) que consume el backend FastAPI del proyecto.
 Dashboard para cartera, rebalanceo GA + CSP, sentimiento, predicción
-LSTM, volatilidad visual y el endpoint del ablation.
+LSTM y módulos de análisis financiero. El endpoint de ablation vive en el
+backend, pero todavía no hice página propia en el frontend.
 
 ## Requisitos
 
 - Node.js 20+ y npm (o pnpm / yarn).
-- Backend corriendo en `http://localhost:8000`. Ver `../backend/README.md`
-  o `docker compose up backend` en la raíz del repo.
+- Backend corriendo en `http://localhost:8000`. Desde la raíz del repo puedes
+  usar `docker compose up -d db redis backend` para levantar la API con sus
+  servicios base.
 
 ## Cómo correrlo
 
@@ -45,25 +47,21 @@ Todas bajo `src/app/(dashboard)/` (protegidas por auth):
 | `/analysis` | Análisis narrativo por IA | `/api/v1/analysis` |
 | `/sentiment` | FinBERT + Finnhub (cache-mostly) | `/api/v1/sentiment` |
 | `/prediction` | Forecast LSTM 5 días | `/api/v1/prediction` |
-| `/optimization` | GA + CP-SAT optimizer | `/api/v1/rebalancing/optimize` |
+| `/optimization` | GA + CP-SAT optimizer runtime | `/api/v1/prediction/optimization/{portfolio_id}` |
 | `/rebalancing` | Plan de trades + Sharpe before/after | `/api/v1/rebalancing` |
-
-### Páginas con endpoints huérfanos
-
-- `/documents` — depende de `/api/v1/documents/*`, **eliminado** en la
-  Fase 0 del plan de remediación (la rama OCR se abandonó en favor de la
-  volatilidad visual CWT). La página queda para limpieza en una fase
-  posterior. Evitar navegar hasta que se remueva.
 
 ## Endpoints sin UI todavía
 
 - `GET /api/v1/ablation/results` — sirve los resultados bootstrap del
   notebook 05 (Sharpe por variante, IC, p-values contra B0/B1, V5).
   Pendiente exponerlo en una página nueva "Ablation" (fase 4 del plan).
+- `POST /api/v1/volatility/{symbol}` — sirve el runtime HAR-RV de volatilidad.
+  La línea visual CWT/CNN queda como investigación experimental, no como flujo
+  principal del dashboard.
 
 ## Stack
 
-- Next.js 15 + React 19, App Router, Server Components donde aplica.
+- Next.js 16 + React 19, App Router, Server Components donde aplica.
 - TanStack Query para fetch.
 - shadcn/ui + Tailwind.
 - ESLint con la config Next.

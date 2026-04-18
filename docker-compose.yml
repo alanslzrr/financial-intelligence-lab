@@ -10,6 +10,11 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-finlab} -d ${DB_NAME:-portfolio_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # redis para celery
   redis:
@@ -27,6 +32,7 @@ services:
   # backend fastapi
   backend:
     build: ./backend
+    command: sh -c "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8000"
     ports:
       - "8000:8000"
     env_file:
@@ -39,8 +45,10 @@ services:
       RESOURCES_ROOT: /app/resources
       ML_MODELS_ROOT: /app/ml_models
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - ./backend:/app
       - ./resources:/app/resources
@@ -60,8 +68,10 @@ services:
       RESOURCES_ROOT: /app/resources
       ML_MODELS_ROOT: /app/ml_models
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - ./backend:/app
       - ./resources:/app/resources
@@ -81,8 +91,10 @@ services:
       RESOURCES_ROOT: /app/resources
       ML_MODELS_ROOT: /app/ml_models
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - ./backend:/app
       - ./resources:/app/resources
@@ -106,8 +118,10 @@ services:
       CELERY_RESULT_BACKEND: redis://redis:6379/1
       RESOURCES_ROOT: /app/resources
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - ./backend:/app
       - ./resources:/app/resources
@@ -126,7 +140,8 @@ services:
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
 
 volumes:
   pgdata:

@@ -75,7 +75,8 @@ class AnalysisService:
             # FIX: added analysis_type=AnalysisType.ASSET to filter correctly
             cached = self.analysis_repo.get_cached_analysis(
                 asset_symbol=symbol,
-                analysis_type=AnalysisType.ASSET
+                analysis_type=AnalysisType.ASSET,
+                user_id=user_id,
             )
             if cached:
                 logger.info(f"usando analisis cacheado para {symbol}")
@@ -131,6 +132,7 @@ class AnalysisService:
             # FIX: removed cached=True (field does not exist on the model)
             # FIX: using AnalysisType.ASSET enum instead of "asset_technical"
             analysis = Analysis(
+                user_id=user_id,
                 portfolio_id=None,
                 asset_symbol=symbol,
                 analysis_type=AnalysisType.ASSET,
@@ -184,7 +186,8 @@ class AnalysisService:
         if not force_regenerate:
             cached = self.analysis_repo.get_cached_analysis(
                 portfolio_id=portfolio_id,
-                analysis_type=AnalysisType.PORTFOLIO
+                analysis_type=AnalysisType.PORTFOLIO,
+                user_id=user_id,
             )
             if cached:
                 logger.info(f"usando analisis cacheado para portfolio {portfolio_id}")
@@ -210,6 +213,11 @@ class AnalysisService:
                 request.status = AnalysisStatus.FAILED
                 self.db.commit()
                 return None
+            if portfolio.user_id != user_id:
+                logger.warning("portfolio %s does not belong to user %s", portfolio_id, user_id)
+                request.status = AnalysisStatus.FAILED
+                self.db.commit()
+                raise PermissionError("portfolio does not belong to the current user")
 
             # check there are positions
             if not portfolio.assets or len(portfolio.assets) == 0:
@@ -239,14 +247,18 @@ class AnalysisService:
             for position in portfolio.assets:
                 if position.quantity <= 0:
                     continue
+                value = position.calculate_position_value()
+                cost = position.quantity * position.average_price
+                gain_loss = position.calculate_position_gain_loss()
+                gain_loss_percent = position.calculate_position_gain_loss_percent()
 
                 positions.append({
                     "symbol": position.asset_symbol,
                     "quantity": float(position.quantity),
-                    "value": float(position.current_value),
-                    "cost": float(position.total_cost),
-                    "gain_loss": float(position.gain_loss),
-                    "gain_loss_percent": float(position.gain_loss_percent)
+                    "value": float(value),
+                    "cost": float(cost),
+                    "gain_loss": float(gain_loss),
+                    "gain_loss_percent": float(gain_loss_percent)
                 })
 
             # generate analysis with openai
@@ -266,6 +278,7 @@ class AnalysisService:
             expires_at = datetime.utcnow() + timedelta(hours=self.CACHE_TTL_HOURS)
 
             analysis = Analysis(
+                user_id=user_id,
                 portfolio_id=portfolio_id,
                 asset_symbol=None,
                 analysis_type=AnalysisType.PORTFOLIO,
@@ -289,6 +302,10 @@ class AnalysisService:
             logger.info(f"analisis de portfolio generado correctamente")
             return analysis
 
+        except PermissionError:
+            request.status = AnalysisStatus.FAILED
+            self.db.commit()
+            raise
         except Exception as e:
             logger.error(f"error generando analisis de portfolio {portfolio_id}: {e}")
             request.status = AnalysisStatus.FAILED
@@ -308,16 +325,18 @@ class AnalysisService:
         we can filter by portfolio or asset.
         returns a list of analyses sorted by date descending.
         """
-        # this would need user_id on the analysis table for proper filtering
-        # for now we return analyses by portfolio/asset
-
         if portfolio_id:
-            analyses = self.analysis_repo.get_by_portfolio(portfolio_id, limit)
+            portfolio = self.portfolio_repo.get_by_id(portfolio_id)
+            if portfolio is None:
+                raise ValueError(f"portfolio {portfolio_id} not found")
+            if portfolio.user_id != user_id:
+                raise PermissionError("portfolio does not belong to the current user")
+            analyses = self.analysis_repo.get_by_portfolio(portfolio_id, limit, user_id=user_id)
         elif asset_symbol:
-            analyses = self.analysis_repo.get_by_asset(asset_symbol.upper(), limit)
+            analyses = self.analysis_repo.get_by_asset(asset_symbol.upper(), limit, user_id=user_id)
         else:
-            # return recent analyses in general
             analyses = self.db.query(Analysis)\
+                .filter(Analysis.user_id == user_id)\
                 .order_by(Analysis.generated_at.desc())\
                 .limit(limit)\
                 .all()
@@ -327,7 +346,8 @@ class AnalysisService:
     def invalidate_cache(
         self,
         portfolio_id: Optional[UUID] = None,
-        asset_symbol: Optional[str] = None
+        asset_symbol: Optional[str] = None,
+        user_id: Optional[UUID] = None,
     ) -> int:
         """
         invalidates the analysis cache
@@ -340,13 +360,13 @@ class AnalysisService:
         count = 0
 
         if portfolio_id:
-            analyses = self.analysis_repo.get_by_portfolio(portfolio_id)
+            analyses = self.analysis_repo.get_by_portfolio(portfolio_id, user_id=user_id)
             for analysis in analyses:
                 analysis.expires_at = datetime.utcnow()
                 count += 1
 
         if asset_symbol:
-            analyses = self.analysis_repo.get_by_asset(asset_symbol.upper())
+            analyses = self.analysis_repo.get_by_asset(asset_symbol.upper(), user_id=user_id)
             for analysis in analyses:
                 analysis.expires_at = datetime.utcnow()
                 count += 1

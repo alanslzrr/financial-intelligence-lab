@@ -176,12 +176,17 @@ def get_analysis_history(
 
     service = AnalysisService(db)
 
-    analyses = service.get_analysis_history(
-        user_id=current_user.id,
-        portfolio_id=portfolio_id,
-        asset_symbol=asset_symbol,
-        limit=limit
-    )
+    try:
+        analyses = service.get_analysis_history(
+            user_id=current_user.id,
+            portfolio_id=portfolio_id,
+            asset_symbol=asset_symbol,
+            limit=limit
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
     return [
         AnalysisResponse(
@@ -231,7 +236,7 @@ def invalidate_portfolio_cache(
 
     # invalidate cache
     service = AnalysisService(db)
-    service.invalidate_cache(portfolio_id=portfolio_id)
+    service.invalidate_cache(portfolio_id=portfolio_id, user_id=current_user.id)
 
 
 @router.delete("/cache/asset/{symbol}", status_code=status.HTTP_204_NO_CONTENT)
@@ -247,4 +252,4 @@ def invalidate_asset_cache(
     regenerating the analysis (earnings, major news, etc)
     """
     service = AnalysisService(db)
-    service.invalidate_cache(asset_symbol=symbol.upper())
+    service.invalidate_cache(asset_symbol=symbol.upper(), user_id=current_user.id)

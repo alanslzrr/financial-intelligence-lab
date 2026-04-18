@@ -6,7 +6,7 @@ from app.tasks.utils import complete_tracked_session, fail_tracked_session, open
 
 
 @celery_app.task(name="app.tasks.sentiment.analyze_news", bind=True)
-def analyze_news(self, symbol: str, news_items: list[dict] | None = None):
+def analyze_news(self, symbol: str, news_items: list[dict] | None = None, user_id: str | None = None):
     """
     async task: analyze news sentiment with finbert.
     we run this on the 'ml' queue.
@@ -22,6 +22,7 @@ def analyze_news(self, symbol: str, news_items: list[dict] | None = None):
         task_id=self.request.id,
         task_type="sentiment",
         input_params={"symbol": symbol, "news_items": news_items or []},
+        user_id=user_id,
     )
     try:
         service = SentimentService(db)

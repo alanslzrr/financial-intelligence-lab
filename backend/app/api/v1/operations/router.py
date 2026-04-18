@@ -148,6 +148,7 @@ def create_operation(
             quantity=operation_data.quantity,
             price=operation_data.price,
             fees=operation_data.fees,
+            operation_date=operation_data.operation_date,
             notes=operation_data.notes
         )
         return _build_operation_response(operation)
@@ -254,9 +255,9 @@ def update_operation(
     # check ownership
     _verify_portfolio_ownership(portfolio_service, operation.portfolio_id, current_user.id)
 
-    # update notes only for now
-    if update_data.notes is not None:
-        updated = operation_service.update_operation_notes(operation_id, update_data.notes)
-        return _build_operation_response(updated)
-
-    return _build_operation_response(operation)
+    updated = operation_service.update_operation(
+        operation_id=operation_id,
+        operation_date=update_data.operation_date,
+        notes=update_data.notes,
+    )
+    return _build_operation_response(updated)

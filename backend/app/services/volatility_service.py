@@ -1,4 +1,4 @@
-"""volatility prediction service for the notebook 04 runtime path."""
+"""HAR-RV volatility prediction service for the notebook 04 runtime path."""
 from __future__ import annotations
 
 from sqlalchemy.orm import Session
@@ -31,5 +31,5 @@ class VolatilityService:
             predicted_vol_5d=result["predicted_vol_5d"],
             model_used=result["model_used"],
             har_rv_prediction=result["har_rv_prediction"],
-            as_of_date=ohlcv_frame.index[-1].date(),
+            as_of_date=result["as_of_date"],
         )

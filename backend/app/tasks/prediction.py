@@ -5,7 +5,7 @@ from app.tasks.utils import complete_tracked_session, fail_tracked_session, open
 
 
 @celery_app.task(name="app.tasks.prediction.predict_prices", bind=True)
-def predict_prices(self, symbol: str, horizon_days: int = 5):
+def predict_prices(self, symbol: str, horizon_days: int = 5, user_id: str | None = None):
     """
     async task: predict prices with lstm/tft.
     we run this on the 'ml' queue.
@@ -21,6 +21,7 @@ def predict_prices(self, symbol: str, horizon_days: int = 5):
         task_id=self.request.id,
         task_type="prediction",
         input_params={"symbol": symbol, "horizon_days": horizon_days},
+        user_id=user_id,
     )
     try:
         service = PredictionService(db)

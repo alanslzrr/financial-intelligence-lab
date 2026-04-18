@@ -61,6 +61,7 @@ class Analysis(Base):
     fields:
         id: analysis uuid
         analysis_type: PORTFOLIO or ASSET
+        user_id: owner that requested/generated the cached analysis
         portfolio_id: if it is a portfolio analysis (nullable)
         asset_symbol: if it is an asset analysis (nullable)
         analysis_text: ai generated text
@@ -74,6 +75,9 @@ class Analysis(Base):
     
     # analysis type
     analysis_type = Column(SQLEnum(AnalysisType), nullable=False, index=True)
+
+    # owner of the cached analysis. this prevents cross-user history leaks.
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
     
     # references (only one should be present depending on the type)
     portfolio_id = Column(UUID(as_uuid=True), ForeignKey("portfolios.id", ondelete="CASCADE"), nullable=True, index=True)
@@ -96,6 +100,7 @@ class Analysis(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     # relationship with Portfolio (if applicable)
+    user = relationship("User")
     portfolio = relationship("Portfolio")
     
     def is_expired(self) -> bool:

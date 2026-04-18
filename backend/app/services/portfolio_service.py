@@ -7,6 +7,7 @@ and financial metric updates
 from typing import Optional, List
 from uuid import UUID
 from decimal import Decimal
+from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.models.portfolio import Portfolio
@@ -75,7 +76,8 @@ class PortfolioService:
         return portfolio
 
     def update_portfolio(self, portfolio_id: UUID, name: Optional[str] = None,
-                        description: Optional[str] = None) -> Optional[Portfolio]:
+                        description: Optional[str] = None,
+                        base_currency: Optional[str] = None) -> Optional[Portfolio]:
         """
         updates portfolio information
 
@@ -89,6 +91,8 @@ class PortfolioService:
             portfolio.name = name.strip()
         if description is not None:
             portfolio.description = description
+        if base_currency is not None:
+            portfolio.base_currency = base_currency.upper()
 
         updated = self.portfolio_repo.update(portfolio)
         return updated
@@ -110,6 +114,7 @@ class PortfolioService:
     def add_operation(self, portfolio_id: UUID, asset_symbol: str,
                      operation_type: OperationType, quantity: Decimal,
                      price: Decimal, fees: Decimal = Decimal('0'),
+                     operation_date: Optional[datetime] = None,
                      notes: Optional[str] = None) -> Operation:
         """
         registers a buy or sell operation
@@ -121,8 +126,6 @@ class PortfolioService:
         returns the created operation
         raises ValueError if trying to sell more than available
         """
-        from datetime import datetime
-
         # validate quantity on SELL
         if operation_type == OperationType.SELL:
             position = self.portfolio_repo.get_position(portfolio_id, asset_symbol.upper())
@@ -131,33 +134,33 @@ class PortfolioService:
             if position.quantity < quantity:
                 raise ValueError(f"cantidad insuficiente de {asset_symbol}")
 
-        # create operation
-        operation = Operation(
-            portfolio_id=portfolio_id,
-            asset_symbol=asset_symbol.upper(),
-            operation_type=operation_type,
-            quantity=quantity,
-            price=price,
-            fees=fees,
-            operation_date=datetime.utcnow(),
-            notes=notes
-        )
+        try:
+            operation = Operation(
+                portfolio_id=portfolio_id,
+                asset_symbol=asset_symbol.upper(),
+                operation_type=operation_type,
+                quantity=quantity,
+                price=price,
+                fees=fees,
+                operation_date=operation_date or datetime.utcnow(),
+                notes=notes
+            )
+            operation.total_amount = operation.calculate_total()
 
-        # calculate total_amount
-        operation.total_amount = operation.calculate_total()
+            self.db.add(operation)
+            self.db.flush()
 
-        # save operation
-        created_op = self.operation_repo.create(operation)
+            self._update_position_from_operation(operation, commit=False)
+            self.portfolio_repo.calculate_portfolio_metrics(portfolio_id, commit=False) #here we calculate the portfolio metrics
 
-        # update position in the portfolio
-        self._update_position_from_operation(created_op)
+            self.db.commit()
+            self.db.refresh(operation)
+            return operation
+        except Exception:
+            self.db.rollback()
+            raise
 
-        # recalculate portfolio metrics
-        self.portfolio_repo.calculate_portfolio_metrics(portfolio_id)
-
-        return created_op
-
-    def _update_position_from_operation(self, operation: Operation) -> None:
+    def _update_position_from_operation(self, operation: Operation, commit: bool = True) -> None:
         """
         updates an asset position based on an operation
 
@@ -181,7 +184,8 @@ class PortfolioService:
                     operation.asset_symbol,
                     new_quantity,
                     new_avg_price,
-                    operation.price  # seed current_price with the trade price until market data refreshes it
+                    operation.price,  # seed current_price with the trade price until market data refreshes it
+                    commit=commit,
                 )
             else:
                 # create new position
@@ -190,7 +194,8 @@ class PortfolioService:
                     operation.asset_symbol,
                     operation.quantity,
                     operation.price,
-                    operation.price
+                    operation.price,
+                    commit=commit,
                 )
 
         elif operation.operation_type == OperationType.SELL:
@@ -210,7 +215,8 @@ class PortfolioService:
                 # close position
                 self.portfolio_repo.delete_position(
                     operation.portfolio_id,
-                    operation.asset_symbol
+                    operation.asset_symbol,
+                    commit=commit,
                 )
             else:
                 # update quantity
@@ -219,7 +225,8 @@ class PortfolioService:
                     operation.asset_symbol,
                     new_quantity,
                     position.average_price,  # keep average price
-                    operation.price  # update current price
+                    operation.price,  # update current price
+                    commit=commit,
                 )
 
     def get_portfolio_operations(self, portfolio_id: UUID,

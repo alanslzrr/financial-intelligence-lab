@@ -133,11 +133,44 @@ cd backend
 celery -A app.core.celery_app:celery_app worker -Q default,ml,ingestion -l info
 ```
 
-If you want the full stack
+If you want the backend stack in Docker
 
 ```bash
 docker compose up -d
 ```
+
+This starts PostgreSQL, Redis, the FastAPI backend, Celery workers, and Flower.
+I keep the frontend outside this compose file so it stays easy to run and inspect
+with the normal Next.js workflow:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The backend container runs `alembic upgrade head` before starting the API, so a
+fresh local database gets the same schema as the application models.
+
+## What The App Layer Is And Is Not
+
+The notebooks are the source of the experimental claims. They define the walk
+forward protocol, the ablation variants, the bootstrap tests, and the figures.
+
+The backend and frontend are the product oriented layer. I kept this as a runtime
+layer that exposes the useful parts of the notebook work through an API and a
+dashboard. It does not rerun the full notebook 03 grid search or notebook 05
+bootstrap on request. The `/api/v1/ablation/results` endpoint serves the cached
+notebook artifacts so the app and the paper read the same numbers.
+
+The strongest result is operational rather than inferential. V4 has the best
+point-estimate Sharpe in the experiment, but the nested bootstrap does not prove
+a statistically significant Sharpe improvement at the 5% level. The CSP layer is
+kept because it makes recommendations feasible and controls turnover. The LSTM
+forecasting module is methodologically useful, but its empirical contribution is
+small in this universe. The visual volatility line remains experimental; the
+runtime endpoint serves the HAR-RV path because that is the stronger baseline in
+the notebooks.
 
 ## Notes on Scope
 
