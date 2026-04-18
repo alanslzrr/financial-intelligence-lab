@@ -7,7 +7,12 @@ from app.tasks.utils import complete_tracked_session, fail_tracked_session, open
 
 
 @celery_app.task(name="app.tasks.rebalancing.generate_recommendation", bind=True)
-def generate_recommendation(self, portfolio_id: str, signals: dict | None = None):
+def generate_recommendation(
+    self,
+    portfolio_id: str,
+    signals: dict | None = None,
+    user_id: str | None = None,
+):
     """
     async task: generate a rebalancing recommendation.
     we run this on the 'default' queue.
@@ -23,6 +28,7 @@ def generate_recommendation(self, portfolio_id: str, signals: dict | None = None
         task_id=self.request.id,
         task_type="rebalancing",
         input_params={"portfolio_id": portfolio_id, "signals": signals or {}},
+        user_id=user_id,
     )
     try:
         service = RebalancingService(db)

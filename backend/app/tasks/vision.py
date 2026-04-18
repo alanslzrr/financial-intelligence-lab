@@ -9,11 +9,12 @@ from app.vision.volatility_forecaster import VolatilityForecaster
 
 
 @celery_app.task(name="app.tasks.vision.predict_volatility", bind=True)
-def predict_volatility(self, asset_symbol: str):
+def predict_volatility(self, asset_symbol: str, user_id: str | None = None):
     db, tracker = open_tracked_session(
         task_id=self.request.id,
         task_type="vision",
         input_params={"asset_symbol": asset_symbol},
+        user_id=user_id,
     )
     try:
         market_service = MarketDataService(db)
