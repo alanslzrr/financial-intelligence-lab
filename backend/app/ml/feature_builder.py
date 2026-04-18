@@ -67,10 +67,10 @@ def _prepare_macro(macro: pd.DataFrame | None, index: pd.Index) -> pd.DataFrame 
 
 def compute_rsi(close: pd.Series, period: int = 14) -> pd.Series:
     delta = close.diff()
-    gain = delta.clip(lower=0)
-    loss = -delta.clip(upper=0)
-    avg_gain = gain.rolling(window=period, min_periods=period).mean()
-    avg_loss = loss.rolling(window=period, min_periods=period).mean()
+    gain = delta.where(delta > 0, 0.0)
+    loss = -delta.where(delta < 0, 0.0)
+    avg_gain = gain.ewm(alpha=1 / period, min_periods=period).mean()
+    avg_loss = loss.ewm(alpha=1 / period, min_periods=period).mean()
     rs = avg_gain / avg_loss.replace(0, np.nan)
     return 100 - (100 / (1 + rs))
 
@@ -81,10 +81,10 @@ def compute_macd(
     slow_period: int = 26,
     signal_period: int = 9,
 ) -> pd.DataFrame:
-    ema_fast = close.ewm(span=fast_period, adjust=False).mean()
-    ema_slow = close.ewm(span=slow_period, adjust=False).mean()
+    ema_fast = close.ewm(span=fast_period, min_periods=fast_period).mean()
+    ema_slow = close.ewm(span=slow_period, min_periods=slow_period).mean()
     macd = ema_fast - ema_slow
-    signal = macd.ewm(span=signal_period, adjust=False).mean()
+    signal = macd.ewm(span=signal_period, min_periods=signal_period).mean()
     histogram = macd - signal
     return pd.DataFrame(
         {
@@ -121,7 +121,7 @@ def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
     high_close = (df["high"] - df["close"].shift(1)).abs()
     low_close = (df["low"] - df["close"].shift(1)).abs()
     true_range = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
-    return true_range.rolling(window=period, min_periods=period).mean()
+    return true_range.ewm(alpha=1 / period, min_periods=period).mean()
 
 
 def compute_obv(df: pd.DataFrame) -> pd.Series:
@@ -167,7 +167,7 @@ def build_features(
     features["atr_14_pct"] = atr / frame["close"].replace(0, np.nan)
 
     obv = compute_obv(frame)
-    features["obv_slope"] = (obv - obv.shift(5)) / 5
+    features["obv_slope"] = obv.pct_change(5) # with this, we can see the slope of the obv
 
     macro_features = _prepare_macro(macro, features.index)
     if macro_features is not None:
@@ -176,7 +176,7 @@ def build_features(
 
     if include_target:
         features["target_5d"] = frame["close"].pct_change(5).shift(-5)
-    return features.dropna().copy()
+    return features.replace([np.inf, -np.inf], np.nan).dropna().copy() # dropna to remove the rows with NaN
 
 
 def feature_columns_from_frame(feature_frame: pd.DataFrame) -> list[str]:
