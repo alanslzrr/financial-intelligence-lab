@@ -122,6 +122,26 @@ class OperationService:
         operation.notes = notes
         return self.operation_repo.update(operation)
 
+    def update_operation(self, operation_id: UUID,
+                         operation_date: Optional[datetime] = None,
+                         notes: Optional[str] = None) -> Optional[Operation]:
+        """
+        updates mutable operation metadata.
+
+        quantities, prices, fees and type stay immutable because changing those
+        would require replaying the whole position history.
+        """
+        operation = self.operation_repo.get_by_id(operation_id)
+        if not operation:
+            return None
+
+        if operation_date is not None:
+            operation.operation_date = operation_date
+        if notes is not None:
+            operation.notes = notes
+
+        return self.operation_repo.update(operation)
+
     def count_operations(self, portfolio_id: UUID) -> int:
         """
         counts the total number of operations in a portfolio

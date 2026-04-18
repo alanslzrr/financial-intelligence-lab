@@ -212,7 +212,8 @@ def update_portfolio(
     updated = portfolio_service.update_portfolio(
         portfolio_id=portfolio_id,
         name=update_data.name,
-        description=update_data.description
+        description=update_data.description,
+        base_currency=update_data.base_currency,
     )
 
     return _build_portfolio_response(updated)

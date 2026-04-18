@@ -68,7 +68,8 @@ class PortfolioRepository(BaseRepository[Portfolio]):
 
     def create_or_update_position(self, portfolio_id: UUID, asset_symbol: str,
                                    quantity: Decimal, average_price: Decimal,
-                                   current_price: Decimal) -> PortfolioAsset:
+                                   current_price: Decimal,
+                                   commit: bool = True) -> PortfolioAsset: #here we create or update the position
         """
         create or update an asset position in the portfolio (upsert)
 
@@ -103,8 +104,11 @@ class PortfolioRepository(BaseRepository[Portfolio]):
             )
             self.db.add(position)
 
-        self.db.commit()
-        self.db.refresh(position)
+        if commit:
+            self.db.commit()
+            self.db.refresh(position)
+        else:
+            self.db.flush()
         return position
 
     def get_position(self, portfolio_id: UUID, asset_symbol: str) -> Optional[PortfolioAsset]:
@@ -123,7 +127,8 @@ class PortfolioRepository(BaseRepository[Portfolio]):
             PortfolioAsset.asset_symbol == asset_symbol
         ).first()
 
-    def delete_position(self, portfolio_id: UUID, asset_symbol: str) -> bool:
+    def delete_position(self, portfolio_id: UUID, asset_symbol: str,
+                        commit: bool = True) -> bool:
         """
         delete a position from the portfolio
 
@@ -137,11 +142,15 @@ class PortfolioRepository(BaseRepository[Portfolio]):
         position = self.get_position(portfolio_id, asset_symbol)
         if position:
             self.db.delete(position)
-            self.db.commit()
+            if commit:
+                self.db.commit()
+            else:
+                self.db.flush()
             return True
         return False
 
-    def calculate_portfolio_metrics(self, portfolio_id: UUID) -> None:
+    def calculate_portfolio_metrics(self, portfolio_id: UUID,
+                                    commit: bool = True) -> None:
         """
         calculate and update portfolio metrics
 
@@ -153,4 +162,7 @@ class PortfolioRepository(BaseRepository[Portfolio]):
         portfolio = self.get_with_positions(portfolio_id)
         if portfolio:
             portfolio.calculate_metrics()
-            self.db.commit()
+            if commit:
+                self.db.commit()
+            else:
+                self.db.flush()
