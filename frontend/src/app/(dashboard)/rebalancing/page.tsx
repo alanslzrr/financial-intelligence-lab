@@ -5,48 +5,77 @@ import { toast } from "sonner"
 import { Scale } from "lucide-react"
 import { ApiError } from "@/lib/api-client"
 import { useRebalancing } from "@/hooks/use-rebalancing"
+import { useDecisionExplain } from "@/hooks/use-decision-explain"
 import { usePortfolios } from "@/hooks/use-portfolios"
 import { PageHeader } from "@/components/shared/page-header"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ErrorAlert } from "@/components/shared/error-alert"
 import { PortfolioSelector } from "@/components/shared/portfolio-selector"
 import { ActionsTable } from "@/components/rebalancing/actions-table"
+import { ExplainedPlan } from "@/components/rebalancing/decision/explained-plan"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Slider } from "@/components/ui/slider"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+type Mode = "standard" | "explained"
 
 export default function RebalancingPage() {
   const [portfolioId, setPortfolioId] = React.useState("")
   const [riskTolerance, setRiskTolerance] = React.useState<number[]>([0.5])
+  const [mode, setMode] = React.useState<Mode>("standard")
   const [isUnderDevelopment, setIsUnderDevelopment] = React.useState(false)
 
   const { data: portfolios, isLoading: portfoliosLoading } = usePortfolios()
-  const { mutate: rebalance, data, isPending, error, reset } = useRebalancing()
+
+  const standard = useRebalancing()
+  const explained = useDecisionExplain()
+
+  const isPending = standard.isPending || explained.isPending
+  const error = mode === "standard" ? standard.error : explained.error
+
+  function resetAll() {
+    standard.reset()
+    explained.reset()
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!portfolioId) return
 
-    reset()
+    resetAll()
     setIsUnderDevelopment(false)
 
-    rebalance(
-      { portfolio_id: portfolioId, risk_tolerance: riskTolerance[0], constraints: [] },
-      {
-        onSuccess: () => {
-          toast.success("Rebalancing plan generated")
-        },
-        onError: (err) => {
-          if (err instanceof ApiError && err.statusCode === 501) {
-            setIsUnderDevelopment(true)
-          } else {
-            toast.error(err.message)
-          }
-        },
-      }
-    )
+    const payload = {
+      portfolio_id: portfolioId,
+      risk_tolerance: riskTolerance[0],
+      constraints: [],
+    }
+
+    const options = {
+      onSuccess: () => {
+        toast.success(
+          mode === "explained"
+            ? "Explained plan generated"
+            : "Rebalancing plan generated"
+        )
+      },
+      onError: (err: Error) => {
+        if (err instanceof ApiError && err.statusCode === 501) {
+          setIsUnderDevelopment(true)
+        } else {
+          toast.error(err.message)
+        }
+      },
+    }
+
+    if (mode === "explained") {
+      explained.mutate(payload, options)
+    } else {
+      standard.mutate(payload, options)
+    }
   }
 
   const riskValue = riskTolerance[0]
@@ -56,6 +85,10 @@ export default function RebalancingPage() {
       : riskValue < 0.67
         ? "Moderate"
         : "Aggressive"
+
+  const hasData =
+    (mode === "standard" && standard.data) ||
+    (mode === "explained" && explained.data)
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,7 +107,13 @@ export default function RebalancingPage() {
               <PortfolioSelector
                 portfolios={portfolios ?? []}
                 value={portfolioId}
-                onChange={setPortfolioId}
+                onChange={(next) => {
+                  setPortfolioId(next)
+                  // stale plan data from the previous portfolio must not
+                  // linger while the user picks a new target.
+                  resetAll()
+                  setIsUnderDevelopment(false)
+                }}
               />
             )}
           </div>
@@ -102,9 +141,35 @@ export default function RebalancingPage() {
           </div>
         </div>
 
-        <div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <Label className="text-xs text-muted-foreground">Plan type</Label>
+            <Tabs
+              value={mode}
+              onValueChange={(value) => {
+                setMode(value as Mode)
+                resetAll()
+                setIsUnderDevelopment(false)
+              }}
+            >
+              <TabsList>
+                <TabsTrigger value="standard">Standard</TabsTrigger>
+                <TabsTrigger value="explained">Explained</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <p className="text-[11px] text-muted-foreground">
+              {mode === "explained"
+                ? "Runs the optimizer and adds a bias audit, per-ticker timing, devil's advocate, and a final report. Takes longer."
+                : "Runs the optimizer and returns target weights and trade actions."}
+            </p>
+          </div>
+
           <Button type="submit" disabled={isPending || !portfolioId}>
-            {isPending ? "Generating…" : "Generate Plan"}
+            {isPending
+              ? "Generating…"
+              : mode === "explained"
+                ? "Generate Explained Plan"
+                : "Generate Plan"}
           </Button>
         </div>
       </form>
@@ -134,9 +199,15 @@ export default function RebalancingPage() {
         </div>
       )}
 
-      {data && !isPending && <ActionsTable data={data} />}
+      {!isPending && mode === "standard" && standard.data && (
+        <ActionsTable data={standard.data} />
+      )}
 
-      {!data && !isPending && !error && !isUnderDevelopment && (
+      {!isPending && mode === "explained" && explained.data && (
+        <ExplainedPlan data={explained.data} />
+      )}
+
+      {!hasData && !isPending && !error && !isUnderDevelopment && (
         <EmptyState
           icon={Scale}
           title="Select a portfolio to rebalance"
