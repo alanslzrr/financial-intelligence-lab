@@ -1,0 +1,1 @@
+"""opportunity scout api package."""
