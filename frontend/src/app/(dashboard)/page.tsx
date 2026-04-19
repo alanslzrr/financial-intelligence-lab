@@ -6,7 +6,7 @@ import {
   Briefcase,
   ArrowLeftRight,
   TrendingUp,
-  Brain,
+  Compass,
   MessageSquare,
   LineChart,
   Target,
@@ -45,10 +45,11 @@ const sections: NavSection[] = [
     icon: TrendingUp,
   },
   {
-    title: "AI Analysis",
-    description: "Deep AI-driven analysis of your holdings and market trends",
+    title: "Opportunity Scout",
+    description:
+      "Screen a universe, rank with a risk profile, and chat about each opportunity",
     href: "/analysis",
-    icon: Brain,
+    icon: Compass,
   },
   {
     title: "Sentiment",
