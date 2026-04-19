@@ -23,6 +23,14 @@ from app.models.sentiment_score import SentimentScore
 from app.models.prediction import Prediction
 from app.models.rebalancing_recommendation import RebalancingRecommendation
 from app.models.task_tracking import TaskTracking
+from app.models.opportunity import (
+    OpportunityScoutRun,
+    OpportunityItem,
+    OpportunityQuestion,
+    RiskProfile,
+    UniverseKind,
+    OpportunityDecision,
+)
 
 __all__ = [
     # user
@@ -49,4 +57,11 @@ __all__ = [
     "Prediction",
     "RebalancingRecommendation",
     "TaskTracking",
+    # opportunity scout
+    "OpportunityScoutRun",
+    "OpportunityItem",
+    "OpportunityQuestion",
+    "RiskProfile",
+    "UniverseKind",
+    "OpportunityDecision",
 ]
