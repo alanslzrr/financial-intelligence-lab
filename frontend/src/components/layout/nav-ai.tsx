@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
-  Brain,
+  Compass,
   MessageSquare,
   LineChart,
   Target,
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sidebar"
 
 const aiItems = [
-  { title: "AI Analysis", href: "/analysis", icon: Brain },
+  { title: "Opportunity Scout", href: "/analysis", icon: Compass },
   { title: "Sentiment", href: "/sentiment", icon: MessageSquare },
   { title: "Prediction", href: "/prediction", icon: LineChart },
   { title: "Optimization", href: "/optimization", icon: Target },
