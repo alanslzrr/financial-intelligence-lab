@@ -19,7 +19,7 @@ const ROUTE_LABELS: Record<string, string> = {
   operations: "Operations",
   market: "Market",
   profile: "Profile",
-  analysis: "AI Analysis",
+  analysis: "Opportunity Scout",
   sentiment: "Sentiment",
   prediction: "Prediction",
   optimization: "Optimization",
