@@ -4,6 +4,7 @@ client for the openai api.
 we use this to generate market analysis with gpt-5 mini
 through the openai responses api.
 """
+import json
 import logging
 from typing import Optional, Dict, Any, List
 from openai import OpenAI, OpenAIError
@@ -51,6 +52,7 @@ class OpenAIClient:
         prompt: str,
         model: Optional[str] = None,
         max_completion_tokens: Optional[int] = None,
+        system_override: Optional[str] = None,
     ) -> Optional[str]:
         """
         generates analysis using the openai responses api.
@@ -59,6 +61,9 @@ class OpenAIClient:
             prompt: the prompt text for the analysis
             model: model to use, defaults to gpt-5-mini
             max_completion_tokens: max response tokens, defaults to 5000
+            system_override: optional system prompt; defaults to the legacy
+                Spanish financial-analyst persona used by asset/portfolio
+                analysis callers
 
         returns:
             the generated analysis text or none if it fails
@@ -70,23 +75,19 @@ class OpenAIClient:
         model = model or self.DEFAULT_MODEL
         max_tokens = max_completion_tokens or self.MAX_COMPLETION_TOKENS
 
+        system_content = system_override or (
+            "You are an expert financial analyst. Your analyses are objective, "
+            "grounded in technical data, and always include appropriate "
+            "disclaimers. You do not give direct investment advice."
+        )
+
         try:
             logger.info(f"Solicitando analisis a {model}...")
             response = self.client.responses.create(
                 model=model,
                 input=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "Eres un analista financiero experto. Tus analisis son "
-                            "objetivos, basados en datos tecnicos y siempre incluyen "
-                            "disclaimers apropiados. No das consejos de inversion directos."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt,
-                    },
+                    {"role": "system", "content": system_content},
+                    {"role": "user", "content": prompt},
                 ],
                 max_output_tokens=max_tokens,
             )
@@ -104,6 +105,72 @@ class OpenAIClient:
                 },
             )
             return None
+
+    def generate_structured(
+        self,
+        system: str,
+        user: str,
+        model: Optional[str] = None,
+        max_output_tokens: int = 2000,
+        timeout_seconds: float = 20.0,) -> Optional[Dict[str, Any]]:
+        """
+        requests a JSON-mode response and parses it to a dict.
+
+        uses the responses api json mode: text={"format": {"type": "json_object"}}.
+        returns None on any failure (timeout, api error, empty output, invalid json).
+        callers fall back to the deterministic branch when None is returned.
+        """
+        if not self.is_available():
+            logger.warning("openai not available for structured call")
+            return None
+
+        model = model or self.DEFAULT_MODEL
+
+        # max_retries=0: we have a deterministic fallback in every caller, so
+        # retrying a 20s/60s timeout would multiply the /explain wall time
+        # with no benefit. fail fast and let the caller degrade.
+        try:
+            client = self.client.with_options(
+                timeout=timeout_seconds, max_retries=0
+            )
+            response = client.responses.create(
+                model=model,
+                input=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                text={"format": {"type": "json_object"}},
+                max_output_tokens=max_output_tokens,
+            )
+        except Exception as exc:
+            logger.warning(
+                "structured openai call failed",
+                extra={"exception": str(exc), "model": model},
+            )
+            return None
+
+        text = self._extract_message_text(response)
+        if not text:
+            logger.warning("structured openai call returned empty text")
+            return None
+
+        text = _strip_json_wrapper(text)
+
+        # strict=False tolerates raw control characters (newlines, tabs) inside
+        # json string values. the Responses API json_object mode is best-effort
+        # and routinely emits unescaped \n in long prose fields — this is the
+        # documented workaround.
+        try:
+            parsed = json.loads(text, strict=False)
+        except json.JSONDecodeError:
+            logger.warning("structured openai call returned invalid json")
+            return None
+
+        if not isinstance(parsed, dict):
+            logger.warning("structured openai call returned non-object json")
+            return None
+
+        return parsed
 
     def _extract_text_from_response(self, response: Any) -> Optional[str]:
         """
@@ -177,6 +244,43 @@ class OpenAIClient:
         except Exception as parse_exc:
             logger.error(
                 "Error al parsear la respuesta de OpenAI.",
+                extra={"exception": str(parse_exc)},
+            )
+            return None
+
+    def _extract_message_text(self, response: Any) -> Optional[str]:
+        """
+        extracts ONLY message content, ignoring reasoning summary items.
+
+        used by the structured (json) path: reasoning summaries are prose
+        and concatenating them in front of a json object breaks parsing.
+        """
+        try:
+            output_text = getattr(response, "output_text", None)
+            if output_text:
+                text_str = str(output_text).strip()
+                if text_str:
+                    return text_str
+
+            output_items = getattr(response, "output", None)
+            if isinstance(output_items, dict):
+                output_items = output_items.get("output")
+            if not output_items:
+                return None
+
+            parts: List[str] = []
+            for item in output_items:
+                if self._get_item_type(item) == "reasoning":
+                    continue
+                content_text = self._extract_content_from_item(item)
+                if content_text:
+                    parts.append(content_text)
+
+            return "\n".join(parts).strip() or None
+
+        except Exception as parse_exc:
+            logger.error(
+                "Error extracting structured message text from OpenAI response.",
                 extra={"exception": str(parse_exc)},
             )
             return None
@@ -358,13 +462,13 @@ class OpenAIClient:
             latest_price = indicators.get("current_price", 0)
             price_change = 0
 
-        prompt = f"""ANALISIS TECNICO: {symbol}
+        prompt = f"""TECHNICAL ANALYSIS: {symbol}
 
-DATOS DE MERCADO:
-- Precio actual: ${latest_price:.2f}
-- Variacion semanal: {price_change:+.2f}%
+MARKET DATA:
+- Current price: ${latest_price:.2f}
+- Weekly change: {price_change:+.2f}%
 
-INDICADORES TECNICOS:"""
+TECHNICAL INDICATORS:"""
 
         if indicators.get("rsi"):
             prompt += f"\n- RSI(14): {indicators['rsi']:.2f}"
@@ -377,30 +481,30 @@ INDICADORES TECNICOS:"""
             )
 
         if indicators.get("trend"):
-            prompt += f"\n- Tendencia identificada: {indicators['trend']}"
+            prompt += f"\n- Identified trend: {indicators['trend']}"
 
         prompt += """
 
-REQUERIMIENTOS DEL ANALISIS (200 palabras):
+ANALYSIS REQUIREMENTS (200 words):
 
-1. MOMENTUM Y DIRECCION
-   - Evalua la fuerza direccional basandote en RSI y variacion de precio
-   - Identifica si el momentum es sostenible o muestra senales de agotamiento
+1. MOMENTUM AND DIRECTION
+   - Evaluate directional strength from RSI and recent price change
+   - Assess whether momentum is sustainable or shows signs of exhaustion
 
-2. ESTRUCTURA TECNICA
-   - Interpreta la relacion MACD/Signal y su divergencia
-   - Analiza la coherencia entre indicadores (convergencia/divergencia)
+2. TECHNICAL STRUCTURE
+   - Interpret the MACD/Signal relationship and their divergence
+   - Check for coherence across indicators (convergence vs divergence)
 
-3. NIVELES CRITICOS
-   - Identifica zonas de soporte/resistencia tecnica implicitas
-   - Establece rangos de volatilidad esperada
+3. CRITICAL LEVELS
+   - Identify implied support and resistance zones
+   - Indicate the expected volatility range
 
-4. CONTEXTO DE RIESGO
-   - Evalua condiciones de sobrecompra/sobreventa
-   - Describe el perfil riesgo/retorno actual del activo
+4. RISK CONTEXT
+   - Assess overbought / oversold conditions
+   - Describe the current risk/return profile of the asset
 
-Utiliza terminologia tecnica profesional: momentum, volatilidad implicita, niveles tecnicos,
-presion compradora/vendedora, consolidacion, breakout potencial, rango operativo."""
+Use professional technical terminology: momentum, implied volatility, technical levels,
+buying/selling pressure, consolidation, potential breakout, trading range."""
         return prompt
 
     def _build_portfolio_prompt(
@@ -421,46 +525,70 @@ presion compradora/vendedora, consolidacion, breakout potencial, rango operativo
         total_value = portfolio_data.get("total_value", 0)
         gain_loss_percent = portfolio_data.get("gain_loss_percent", 0)
 
-        prompt = f"""ANALISIS DE CARTERA
+        prompt = f"""PORTFOLIO ANALYSIS
 
-METRICAS GENERALES:
-- Valor total bajo gestion: ${total_value:,.2f}
-- Performance acumulado: {gain_loss_percent:+.2f}%
+GENERAL METRICS:
+- Total value under management: ${total_value:,.2f}
+- Cumulative performance: {gain_loss_percent:+.2f}%
 
-COMPOSICION TOP 10 POSICIONES:"""
+TOP 10 POSITIONS COMPOSITION:"""
 
         for pos in positions[:10]:
             symbol = pos.get("symbol", "?")
             value = pos.get("value", 0)
             weight = (value / total_value * 100) if total_value > 0 else 0
             prompt += (
-                f"\n- {symbol}: ${value:,.2f} ({weight:.1f}% del total)"
+                f"\n- {symbol}: ${value:,.2f} ({weight:.1f}% of total)"
             )
 
         prompt += """
 
-REQUERIMIENTOS DEL ANALISIS (250 palabras):
+ANALYSIS REQUIREMENTS (250 words):
 
-1. EVALUACION DE CONCENTRACION
-   - Analiza la distribucion de capital y concentracion en top holdings
-   - Identifica concentracion sectorial o por clase de activo si es evidente
-   - Evalua el impacto de las posiciones principales en el riesgo agregado
+1. CONCENTRATION ASSESSMENT
+   - Analyze capital distribution and concentration in top holdings
+   - Identify sector or asset-class concentration where evident
+   - Evaluate the impact of core positions on aggregate risk
 
-2. PERFIL DE RIESGO ESTRUCTURAL
-   - Describe el balance entre posiciones de alta y baja capitalizacion
-   - Identifica exposicion implicita a factores de riesgo (growth/value, sectorial)
-   - Evalua la correlacion esperada entre holdings principales
+2. STRUCTURAL RISK PROFILE
+   - Describe the balance between large-cap and small-cap positions
+   - Identify implicit exposure to risk factors (growth/value, sector)
+   - Assess expected correlation across core holdings
 
-3. EFICIENCIA DE DIVERSIFICACION
-   - Analiza si el numero de posiciones y su ponderacion optimiza la diversificacion
-   - Identifica posibles redundancias o gaps en la cobertura de sectores
-   - Evalua la relacion riesgo idiosincratico vs. riesgo sistematico
+3. DIVERSIFICATION EFFICIENCY
+   - Evaluate whether the number and weighting of positions optimizes diversification
+   - Identify possible redundancies or sector coverage gaps
+   - Weigh idiosyncratic risk against systematic risk
 
-4. INTERPRETACION DE PERFORMANCE
-   - Contextualiza el rendimiento acumulado en terminos de volatilidad esperada
-   - Identifica drivers principales del retorno (concentracion en ganadores/perdedores)
-   - Describe la consistencia del performance y posibles fuentes de alpha/beta
+4. PERFORMANCE INTERPRETATION
+   - Contextualize cumulative return against expected volatility
+   - Identify main return drivers (concentration in winners/losers)
+   - Describe performance consistency and possible sources of alpha/beta
 
-Utiliza terminologia institucional: diversificacion, concentracion de riesgo, beta implicito,
-correlacion de activos, tracking error, drawdown potential, factor exposure, capital allocation efficiency."""
+Use institutional terminology: diversification, risk concentration, implied beta,
+asset correlation, tracking error, drawdown potential, factor exposure, capital allocation efficiency."""
         return prompt
+
+
+def _strip_json_wrapper(text: str) -> str:
+    """
+    strips markdown code fences and leading/trailing prose around a json object.
+
+    some models return ```json ... ``` or add a one-line preamble even under
+    json mode. we cut to the first '{' and the last '}' to be lenient.
+    """
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        # remove opening fence (optionally with language tag)
+        first_nl = stripped.find("\n")
+        if first_nl != -1:
+            stripped = stripped[first_nl + 1 :]
+        if stripped.endswith("```"):
+            stripped = stripped[:-3]
+        stripped = stripped.strip()
+
+    start = stripped.find("{")
+    end = stripped.rfind("}")
+    if start > 0 and end > start:
+        return stripped[start : end + 1]
+    return stripped
