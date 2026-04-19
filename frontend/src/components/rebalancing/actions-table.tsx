@@ -19,6 +19,7 @@ import type { RebalancingResponse, RebalancingAction } from "@/types"
 
 interface ActionsTableProps {
   data: RebalancingResponse
+  onRowClick?: (symbol: string) => void
 }
 
 function ActionBadge({ action }: { action: RebalancingAction["action"] }) {
@@ -37,7 +38,7 @@ const SIGNAL_LABELS: Record<string, string> = {
   prediction: "LSTM Prediction",
 }
 
-export function ActionsTable({ data }: ActionsTableProps) {
+export function ActionsTable({ data, onRowClick }: ActionsTableProps) {
   const buyCount = data.actions.filter((a) => a.action === "buy").length
   const sellCount = data.actions.filter((a) => a.action === "sell").length
   const holdCount = data.actions.filter((a) => a.action === "hold").length
@@ -222,8 +223,37 @@ export function ActionsTable({ data }: ActionsTableProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.actions.map((action) => (
-                <TableRow key={action.symbol}>
+              {data.actions.map((action) => {
+                const handleActivate = onRowClick
+                  ? () => onRowClick(action.symbol)
+                  : undefined
+                return (
+                <TableRow
+                  key={action.symbol}
+                  onClick={handleActivate}
+                  onKeyDown={
+                    handleActivate
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            handleActivate()
+                          }
+                        }
+                      : undefined
+                  }
+                  role={handleActivate ? "button" : undefined}
+                  tabIndex={handleActivate ? 0 : undefined}
+                  className={
+                    handleActivate
+                      ? "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                      : undefined
+                  }
+                  aria-label={
+                    handleActivate
+                      ? `Open details for ${action.symbol}`
+                      : undefined
+                  }
+                >
                   <TableCell className="font-mono font-medium">
                     {action.symbol}
                   </TableCell>
@@ -241,13 +271,17 @@ export function ActionsTable({ data }: ActionsTableProps) {
                     {(action.delta * 100).toFixed(2)}%
                   </TableCell>
                 </TableRow>
-              ))}
+                )
+              })}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
 
-      {data.reasoning && (
+      {/* hide the short optimizer reasoning when the explained-plan is
+          rendering its own, richer portfolio_rationale. onRowClick is the
+          signal that we're embedded inside ExplainedPlan. */}
+      {data.reasoning && !onRowClick && (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
