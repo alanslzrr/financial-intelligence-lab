@@ -7,7 +7,8 @@ this package holds every router for api version 1:
 - portfolios: portfolio management
 - operations: buy/sell operations
 - market: market data and asset catalog
-- analysis: ai-powered analysis
+- analysis: ai-powered analysis (legacy, kept for history)
+- opportunities: opportunity scout (screener + scoped chat)
 - sentiment: news sentiment analysis
 - prediction: price prediction
 - rebalancing: portfolio rebalancing
@@ -22,6 +23,7 @@ from app.api.v1.portfolios.router import router as portfolios_router
 from app.api.v1.operations.router import router as operations_router
 from app.api.v1.market.router import router as market_router
 from app.api.v1.analysis.router import router as analysis_router
+from app.api.v1.opportunities.router import router as opportunities_router
 
 # ai module routers
 from app.api.v1.sentiment.router import router as sentiment_router
@@ -42,6 +44,7 @@ api_router.include_router(portfolios_router)
 api_router.include_router(operations_router)
 api_router.include_router(market_router)
 api_router.include_router(analysis_router)
+api_router.include_router(opportunities_router)
 
 # register ai module routers
 api_router.include_router(sentiment_router, prefix="/sentiment", tags=["sentiment"])
