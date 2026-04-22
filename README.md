@@ -108,6 +108,16 @@ The application layer is there to make the project easier to inspect and demonst
 | Task queue | Celery, Redis |
 | Data sources | yfinance, FNSPID, FRED, Alpha Vantage, Finnhub |
 
+## License
+
+The source code in this repository is licensed under the MIT License. See the
+`LICENSE` file for details.
+
+Datasets, pre-trained models, APIs, and other third-party resources referenced
+or cached by this project are not automatically covered by the repository
+license unless explicitly stated. Their use remains subject to the original
+licenses and terms from their respective providers.
+
 
 ## Getting Started
 
