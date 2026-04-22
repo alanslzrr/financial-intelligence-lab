@@ -8,6 +8,8 @@ env/
 .env.*
 .env.local
 config/.env
+!.env.example
+!**/.env.example
 
 # claude code
 .claude/
@@ -53,10 +55,8 @@ ml_models/*.pkl
 ml_models/*.joblib
 
 # downloaded datasets
-resources/datasets/prices/*.csv
+# news/*.json stays out (~150 MB of finnhub/fnspid dumps; rebuild from notebook 00 or set FINNHUB_API_KEY)
 resources/datasets/news/*.json
-resources/datasets/fundamentals/*.json
-resources/datasets/macro/*.csv
 resources/datasets/documents/uploads/
 
 # docker and logs
