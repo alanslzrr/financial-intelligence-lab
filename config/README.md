@@ -4,60 +4,49 @@ Backend environment variables live in `config/.env`. this file is git-ignored be
 
 ## How to set it up
 
-Copy this template and fill in your values:
+Copy the templates and fill in your values:
 
-```env
-# database
-DATABASE_URL=postgresql://user:password@localhost:5432/portfolio_db
-
-# security
-SECRET_KEY=your-secret-key
-
-# external apis (optional -- the app runs without them)
-ALPHA_VANTAGE_API_KEY=
-OPENAI_API_KEY=
-FINNHUB_API_KEY=
-TWELVE_DATA_API_KEY=
-
-# redis / celery (required in docker compose, optional locally)
-REDIS_URL=redis://localhost:6379/0
-CELERY_BROKER_URL=redis://localhost:6379/0
-CELERY_RESULT_BACKEND=redis://localhost:6379/1
-
-# confg filesystem roots used by backend/app/core/paths.py
-RESOURCES_ROOT=./resources
-ML_MODELS_ROOT=./ml_models
-
-# legacy names kept only for older local scripts
-ML_MODELS_PATH=./ml_models
-DATASETS_PATH=./resources/datasets
-
-# optimizer tuning (optional — defaults target api latency)
-# notebook 03 runs a "full" GA at 300/200/50 for experiment validation;
-# the backend defaults below are the "fast" GA tuned for live endpoints.
-OPTIMIZATION_GENERATIONS=120
-OPTIMIZATION_POPULATION=120
-OPTIMIZATION_PATIENCE=25
-OPTIMIZATION_RANDOM_SEED=42
-
-# app (required)
-ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8000
-DEBUG=True
-ENVIRONMENT=development
+```bash
+cp config/.env.example config/.env
+cp frontend/.env.example frontend/.env.local
 ```
 
-## where to get the api keys
+The only mandatory value is `SECRET_KEY` (generate one with `openssl rand -hex 32`). 
 
-| api | registration | free tier |
-|-----|-------------|-----------|
+## Where to get the api keys
+
+| api | sign-up | free tier |
+|-----|---------|-----------|
 | alpha vantage | https://www.alphavantage.co/support/#api-key | 25 calls/day |
+| twelve data | https://twelvedata.com/register | free tier available |
 | finnhub | https://finnhub.io/register | 60 calls/min |
 | fred (notebook only) | https://fred.stlouisfed.org/docs/api/api_key.html | 120 calls/min |
 | openai | https://platform.openai.com/api-keys | pay as you go |
 
-## path variables
+### Twelve data
 
-The runtime services resolve datasets and model artifacts through
-`RESOURCES_ROOT` and `ML_MODELS_ROOT`. `DATASETS_PATH` and `ML_MODELS_PATH`
-are still accepted by settings for older scripts, but they are not the canonical
-path controls for the FastAPI services.
+Register at https://twelvedata.com/register. Any email works, no Google auth required. After logging in, select **API Keys** in the left panel and copy your key.
+
+![twelve data api key panel](assets/panel-fred-apikey.png)
+
+### Finnhub
+
+Same flow at https://finnhub.io/login. Any email works — log in and the key is on the dashboard.
+
+![finnhub dashboard](assets/dashboard-finnhub.png)
+
+### Alpha vantage
+
+Same idea — you can claim a key with just an email, no user/password required.
+
+![alpha vantage claim api key](assets/alpha-vntage-claim-apikey.png)
+
+### FRED
+
+FRED needs a real account (user/password). Once you're in, select **Request or view your API keys** — it will ask you to authenticate again and open https://fredaccount.stlouisfed.org/apikeys, where the key is ready to copy.
+
+![fred panel](assets/fred-panel1.png)
+
+### OpenAI 
+
+You can find your Secret API key on the API key page. https://platform.openai.com/api-keys
