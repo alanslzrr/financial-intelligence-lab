@@ -330,7 +330,11 @@ class PortfolioOptimizer:
 
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = 2.0
-        solver.parameters.num_search_workers = 8
+        # parallel workers return whichever optimal solution is found first, so
+        # the same seed could give different weights. one worker is reproducible
+        # unless the time limit above interrupts the search.
+        solver.parameters.num_search_workers = 1
+        solver.parameters.random_seed = self.random_seed
         start = time.perf_counter()
         status = solver.Solve(model)
         elapsed_ms = int((time.perf_counter() - start) * 1000)
