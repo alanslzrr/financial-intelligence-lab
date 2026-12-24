@@ -1,55 +1,64 @@
-# Config
+# Configuration
 
-Backend environment variables live in `config/.env`. this file is git-ignored because it contains api keys and secrets. The frontend keeps browser-facing variables in `frontend/.env.local`.
+The backend reads its variables from `config/.env`, which is excluded from Git because it contains keys. The frontend reads `frontend/.env.local`, whose values are visible in the browser.
 
-## How to set it up
+## Setup
 
-Copy the templates and fill in your values:
+Copy both templates from the root of the repository:
 
 ```bash
 cp config/.env.example config/.env
 cp frontend/.env.example frontend/.env.local
 ```
 
-The only mandatory value is `SECRET_KEY` (generate one with `openssl rand -hex 32`). 
+The only value missing from the templates that the backend needs is `SECRET_KEY`, which signs the session tokens. Generate a value with `openssl rand -hex 32`. All API keys are optional.
 
-## Where to get the api keys
+| Variable | Required for |
+|---|---|
+| `DATABASE_URL`, `REDIS_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND` | Running the backend or a worker outside Docker. Docker Compose sets its own values |
+| `ALPHA_VANTAGE_API_KEY`, `TWELVE_DATA_API_KEY` | Current prices and symbol search. Alpha Vantage is tried first |
+| `FINNHUB_API_KEY` | Recent news for sentiment, the News Radar and the Opportunity Scout |
+| `OPENAI_API_KEY` | Written explanations and analyses |
+| `FRED_API_KEY` | Notebook 00 |
+| `ALLOWED_ORIGINS` | Requests from an interface at another address |
 
-| api | sign-up | free tier |
-|-----|---------|-----------|
-| alpha vantage | https://www.alphavantage.co/support/#api-key | 25 calls/day |
-| twelve data | https://twelvedata.com/register | free tier available |
-| finnhub | https://finnhub.io/register | 60 calls/min |
-| fred (notebook only) | https://fred.stlouisfed.org/docs/api/api_key.html | 120 calls/min |
-| openai | https://platform.openai.com/api-keys | pay as you go |
+## Obtaining the keys
 
-### Twelve data
+| Service | Registration | Free tier |
+|---|---|---|
+| Alpha Vantage | https://www.alphavantage.co/support/#api-key | 25 requests per day |
+| Twelve Data | https://twelvedata.com/register | Available |
+| Finnhub | https://finnhub.io/register | 60 requests per minute |
+| FRED | https://fred.stlouisfed.org/docs/api/api_key.html | 120 requests per minute |
+| OpenAI | https://platform.openai.com/api-keys | Paid by use |
 
-Register at https://twelvedata.com/register. Any email works, no Google auth required. After logging in, select **API Keys** in the left panel and copy your key.
+### Alpha Vantage
 
-![twelve data api key panel](assets/twelve-data-api-keys.png)
+The key is issued after entering an email address; no account is needed.
+
+![Alpha Vantage form to claim an API key](assets/alpha-vantage-claim-api-key.png)
+
+### Twelve Data
+
+After registering, open **API Keys** in the left panel.
+
+![Twelve Data page with the API keys](assets/twelve-data-api-keys.png)
 
 ### Finnhub
 
-Same flow at https://finnhub.io/login. Any email works — log in and the key is on the dashboard.
+After registering, the key is on the dashboard.
 
-![finnhub dashboard](assets/finnhub-dashboard.png)
-
-### Alpha vantage
-
-Same idea — you can claim a key with just an email, no user/password required.
-
-![alpha vantage claim api key](assets/alpha-vantage-claim-api-key.png)
+![Finnhub dashboard with the API key](assets/finnhub-dashboard.png)
 
 ### FRED
 
-FRED needs a real account (user/password). Once you're in, select **Request or view your API keys** — it will ask you to authenticate again and open https://fredaccount.stlouisfed.org/apikeys, where the key is ready to copy.
+An account is required. Select **Request or view your API keys**, or open https://fredaccount.stlouisfed.org/apikeys.
 
-![fred panel](assets/fred-api-keys.png)
+![FRED page with the API keys](assets/fred-api-keys.png)
 
-### OpenAI 
+### OpenAI
 
-You can find your Secret API key on the API key page. https://platform.openai.com/api-keys
+Create a secret key at https://platform.openai.com/api-keys.
 
 ## Checking the keys
 
@@ -58,3 +67,14 @@ You can find your Secret API key on the API key page. https://platform.openai.co
 ```bash
 python -m scripts.check_integrations
 ```
+
+## Optimiser tuning
+
+The search used by the application is smaller than the one in notebook 03, so that a request takes seconds. These variables change it. They are read from the process environment: export them in the shell, or add them to `config/.env` when using Docker Compose.
+
+| Variable | Application | Notebook 03 |
+|---|---:|---:|
+| `OPTIMIZATION_GENERATIONS` | 120 | 300 |
+| `OPTIMIZATION_POPULATION` | 120 | 200 |
+| `OPTIMIZATION_PATIENCE` | 25 | 50 |
+| `OPTIMIZATION_RANDOM_SEED` | 42 | 30 seeds |
