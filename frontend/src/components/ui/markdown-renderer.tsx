@@ -1,5 +1,5 @@
 import React, { Suspense } from "react"
-import Markdown from "react-markdown"
+import Markdown, { type ExtraProps } from "react-markdown"
 import remarkGfm from "remark-gfm"
 
 import { cn } from "@/lib/utils"
@@ -117,13 +117,16 @@ const CodeBlock = ({
   )
 }
 
-function childrenTakeAllStringContents(element: any): string {
+function childrenTakeAllStringContents(element: React.ReactNode): string {
   if (typeof element === "string") {
     return element
   }
 
-  if (element?.props?.children) {
-    let children = element.props.children
+  if (
+    React.isValidElement<{ children?: React.ReactNode }>(element) &&
+    element.props.children
+  ) {
+    const children = element.props.children
 
     if (Array.isArray(children)) {
       return children
@@ -146,7 +149,13 @@ const COMPONENTS = {
   strong: withClass("strong", "font-semibold"),
   a: withClass("a", "text-primary underline underline-offset-2"),
   blockquote: withClass("blockquote", "border-l-2 border-primary pl-4"),
-  code: ({ children, className, node, ...rest }: any) => {
+  code: ({
+    children,
+    className,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept out of the DOM attributes
+    node,
+    ...rest
+  }: React.ComponentProps<"code"> & ExtraProps) => {
     const match = /language-(\w+)/.exec(className || "")
     return match ? (
       <CodeBlock className={className} language={match[1]} {...rest}>
@@ -163,7 +172,7 @@ const COMPONENTS = {
       </code>
     )
   },
-  pre: ({ children }: any) => children,
+  pre: ({ children }: React.ComponentProps<"pre">) => children,
   ol: withClass("ol", "list-decimal space-y-2 pl-6"),
   ul: withClass("ul", "list-disc space-y-2 pl-6"),
   li: withClass("li", "my-1.5"),
@@ -188,9 +197,12 @@ function withClass(
   Tag: keyof React.JSX.IntrinsicElements,
   classes: string
 ) {
-  const Component = ({ node, ...props }: any) => (
-    <Tag className={classes} {...props} />
-  )
+  const Component = ({
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept out of the DOM attributes
+    node,
+    ...props
+  }: React.HTMLAttributes<HTMLElement> & ExtraProps) =>
+    React.createElement(Tag, { className: classes, ...props })
   Component.displayName = String(Tag)
   return Component
 }
