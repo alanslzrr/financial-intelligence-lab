@@ -191,6 +191,7 @@ def update_portfolio(
 
     validations:
     - portfolio must exist and belong to the user
+    - name must be unique per user
     """
     portfolio_service = PortfolioService(db)
 
@@ -209,12 +210,18 @@ def update_portfolio(
         )
 
     # update
-    updated = portfolio_service.update_portfolio(
-        portfolio_id=portfolio_id,
-        name=update_data.name,
-        description=update_data.description,
-        base_currency=update_data.base_currency,
-    )
+    try:
+        updated = portfolio_service.update_portfolio(
+            portfolio_id=portfolio_id,
+            name=update_data.name,
+            description=update_data.description,
+            base_currency=update_data.base_currency,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(e)
+        )
 
     return _build_portfolio_response(updated)
 

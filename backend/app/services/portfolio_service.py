@@ -82,13 +82,18 @@ class PortfolioService:
         updates portfolio information
 
         returns the updated portfolio or none
+        raises ValueError if another portfolio of the user already has that name
         """
         portfolio = self.portfolio_repo.get_by_id(portfolio_id)
         if not portfolio:
             return None
 
         if name is not None:
-            portfolio.name = name.strip()
+            name = name.strip()
+            existing = self.portfolio_repo.get_by_user_and_name(portfolio.user_id, name)
+            if existing and existing.id != portfolio.id:
+                raise ValueError(f"ya existe un portfolio llamado '{name}' para este usuario")
+            portfolio.name = name
         if description is not None:
             portfolio.description = description
         if base_currency is not None:
