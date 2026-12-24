@@ -15,7 +15,7 @@ Price Prediction, Portfolio Optimization, Portfolio Rebalancing, Opportunity Sco
 
 ### Portafolio1-viewer
 
-![Portfolio list](assets/Portafolio1-viewer.png)
+![Portfolio list](assets/portfolio-1-list.png)
 
 En esta captura vemos la lista principal de portafolios. Tenemos tres creados
 adrede (**Concentrated**, **Diverse**, **Stress**), cada uno pensado para estresar
@@ -38,7 +38,7 @@ todavia coincide con el current price — no ha habido movimiento.
 
 ### Portafolio2-view-portfolio-news-radar-top-alerts
 
-![Portfolio detail + News Radar](assets/Portafolio2-view-portfolio-news-radar-top-alerts.png)
+![Portfolio detail + News Radar](assets/portfolio-2-detail-news-radar.png)
 
 En esta captura vemos el detalle del portafolio **Diverse** con cuatro secciones
 visibles. La idea principal aca es cruzar las posiciones del usuario con noticias
@@ -80,7 +80,7 @@ porcentual y un score de relevancia 0-100. En esta corrida vemos cuatro alertas:
 
 ### Portafolio3-viewer-direct-tiker-news-sector-news
 
-![Direct ticker + Sector news](assets/Portafolio3-viewer-direct-tiker-news-sector-news.png)
+![Direct ticker + Sector news](assets/portfolio-3-direct-and-sector-news.png)
 
 Continuacion del News Radar con dos secciones mas. Aqui vemos el ranking de tres
 niveles que implementa el sistema: Top Alerts (impacto combinado, arriba), Direct
