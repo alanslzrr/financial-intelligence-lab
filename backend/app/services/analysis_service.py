@@ -5,7 +5,7 @@ we coordinate analysis generation using openai and market data.
 results are cached to save api costs.
 """
 import logging
-from typing import Optional, Dict, Any, List
+from typing import Optional, List
 from datetime import datetime, timedelta
 from uuid import UUID
 from sqlalchemy.orm import Session
@@ -303,7 +303,7 @@ class AnalysisService:
 
             self.db.commit()
 
-            logger.info(f"analisis de portfolio generado correctamente")
+            logger.info("analisis de portfolio generado correctamente")
             return analysis
 
         except PermissionError:

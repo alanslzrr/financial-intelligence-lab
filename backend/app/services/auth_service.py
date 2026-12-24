@@ -19,7 +19,7 @@ from uuid import UUID
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
-from app.models.user import User, UserSession
+from app.models.user import User
 from app.repositories.user import UserRepository
 from app.core.security import password_hasher, jwt_handler
 from app.core.config import settings

@@ -150,8 +150,8 @@ async def startup_event():
     print("Portfolio & Market Insight Platform API - Iniciando")
     print("=" * 70)
     print(f"Entorno: {settings.ENVIRONMENT}")
-    print(f"Documentacion interactiva: /docs")
-    print(f"Documentacion alternativa: /redoc")
+    print("Documentacion interactiva: /docs")
+    print("Documentacion alternativa: /redoc")
     print("=" * 70)
 
 

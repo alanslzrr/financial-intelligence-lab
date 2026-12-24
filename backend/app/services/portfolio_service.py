@@ -112,7 +112,6 @@ class PortfolioService:
         if not portfolio:
             return False
 
-        name = portfolio.name
         result = self.portfolio_repo.delete(portfolio_id)
         return result
 
