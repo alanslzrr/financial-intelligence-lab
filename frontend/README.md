@@ -1,87 +1,59 @@
-# Financial Intelligence Lab — Frontend
+# Frontend
 
-Next.js 16 app (App Router) que consume el backend FastAPI del proyecto.
-Dashboard para cartera, rebalanceo GA + CSP, sentimiento, predicción
-LSTM y módulos de análisis financiero. El endpoint de ablation vive en el
-backend, pero todavía no hice página propia en el frontend.
+Interface of Financial Intelligence Lab, built with Next.js 16 (App Router) and React 19. It consumes the FastAPI backend and holds no business logic or vendor keys.
 
-## Requisitos
+**Technologies:** TypeScript, TanStack Query, shadcn/ui, Tailwind CSS 4, Recharts, lightweight-charts, React Hook Form, Zod.
 
-- Node.js 20+ y npm (o pnpm / yarn).
-- Backend corriendo en `http://localhost:8000`. Desde la raíz del repo puedes
-  usar `docker compose up -d db redis backend` para levantar la API con sus
-  servicios base.
+## Running
 
-## Cómo correrlo
+Node.js 20 or later is required, and the backend must be running; see [SETUP.md](../SETUP.md).
 
 ```bash
-npm install
+cp .env.example .env.local
+npm ci
 npm run dev
 ```
 
-La app arranca en [http://localhost:3000](http://localhost:3000). El URL
-del backend sale de `NEXT_PUBLIC_API_URL` (default
-`http://localhost:8000`).
+The interface opens at `http://localhost:3000`. `NEXT_PUBLIC_API_URL` in `.env.local` sets the address of the backend, `http://localhost:8000` by default.
 
-Otros scripts: `npm run build`, `npm run start`, `npm run lint`.
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build`, `npm run start` | Production build and server |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Type check |
 
-## Variables de entorno
+CI runs the linter, the type checker and the build. There are no automated tests of the interface.
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
+## Pages
 
-Crear un `frontend/.env.local` con ese valor si el backend corre en otro
-host o puerto. La secciones del backend viven en `config/.env` del repo
-(ver `config/README.md`).
+`/login` and `/register` are public. The other pages require a session.
 
-## Páginas principales
+| Page | Content | API routes under `/api/v1` |
+|---|---|---|
+| `/` | Links to every section | None |
+| `/portfolios`, `/portfolios/[portfolioId]` | Portfolios, positions and News Radar | `portfolios`, `portfolios/{id}/news-radar` |
+| `/operations` | Purchases and sales | `operations` |
+| `/market` | Asset search and prices | `market` |
+| `/analysis` | Opportunity Scout | `opportunities` |
+| `/sentiment` | Sentiment of recent news | `sentiment/{symbol}` |
+| `/prediction` | Five-day forecast | `prediction/{symbol}` |
+| `/optimization` | Optimised weights | `prediction/optimization/{portfolio_id}` |
+| `/rebalancing` | Rebalancing plan, with or without explanations | `rebalancing/{portfolio_id}`, `rebalancing/{portfolio_id}/explain` |
+| `/profile` | User data and password | `users/me` |
 
-Todas bajo `src/app/(dashboard)/` (protegidas por auth):
+The routes `analysis`, `volatility` and `ablation` of the backend have no page.
 
-| Ruta | Qué muestra | Backend |
-|------|-------------|---------|
-| `/portfolios` | Listado y detalle de carteras | `/api/v1/portfolios` |
-| `/operations` | Registro de compras/ventas | `/api/v1/operations` |
-| `/market` | Catálogo de activos + precios | `/api/v1/market` |
-| `/analysis` | Análisis narrativo por IA | `/api/v1/analysis` |
-| `/sentiment` | FinBERT + Finnhub (cache-mostly) | `/api/v1/sentiment` |
-| `/prediction` | Forecast LSTM 5 días | `/api/v1/prediction` |
-| `/optimization` | GA + CP-SAT optimizer runtime | `/api/v1/prediction/optimization/{portfolio_id}` |
-| `/rebalancing` | Plan de trades + Sharpe before/after | `/api/v1/rebalancing` |
+## Structure
 
-## Endpoints sin UI todavía
-
-- `GET /api/v1/ablation/results` — sirve los resultados bootstrap del
-  notebook 05 (Sharpe por variante, IC, p-values contra B0/B1, V5).
-  Pendiente exponerlo en una página nueva "Ablation" (fase 4 del plan).
-- `POST /api/v1/volatility/{symbol}` — sirve el runtime HAR-RV de volatilidad.
-  La línea visual CWT/CNN queda como investigación experimental, no como flujo
-  principal del dashboard.
-
-## Stack
-
-- Next.js 16 + React 19, App Router, Server Components donde aplica.
-- TanStack Query para fetch.
-- shadcn/ui + Tailwind.
-- ESLint con la config Next.
-
-## Estructura
-
-```
+```text
 src/
-├── app/                  # rutas (App Router)
-│   ├── (auth)/           # login, register
-│   └── (dashboard)/      # páginas protegidas (ver tabla arriba)
-├── components/           # UI reutilizable
-├── hooks/                # TanStack Query hooks por dominio
-├── lib/                  # cliente HTTP, helpers
-└── types/                # tipos compartidos con el backend
+├── app/
+│   ├── (auth)/          login and registration
+│   └── (dashboard)/     pages that require a session
+├── components/          components by domain; ui/ holds the shadcn/ui base
+├── hooks/               queries and mutations by domain
+├── lib/                 HTTP client, session, formatting and chart helpers
+├── providers/           session and query providers
+└── types/               types that mirror the API schemas
 ```
-
-## Notas
-
-- El README original era la plantilla genérica de `create-next-app`. Este
-  archivo se reescribió en la Fase 0 del plan de remediación (finding B6).
-- Para ver la convención interna de AI-assisted edits, leer
-  `frontend/AGENTS.md` y `frontend/CLAUDE.md`.
