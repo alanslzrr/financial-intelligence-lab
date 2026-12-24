@@ -105,6 +105,10 @@ class AnalysisService:
                 self.db.commit()
                 return None
 
+            # the market service returns the oldest price first; the indicators and
+            # the prompt expect the most recent one first
+            price_history = sorted(price_history, key=lambda p: p["date"], reverse=True)
+
             # extract close prices for indicators
             close_prices = [p["close"] for p in price_history]
 
