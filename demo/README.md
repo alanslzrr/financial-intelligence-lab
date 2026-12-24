@@ -255,7 +255,7 @@ de forma consistente independientemente del objetivo — **Constraints certified
 
 ### rebalancing1-overview
 
-![Rebalancing overview](assets/rebalancing1-overview.png)
+![Rebalancing overview](assets/rebalancing-1-overview.png)
 
 En esta captura vemos la pantalla de rebalanceo en modo **Explained** con
 tolerancia al riesgo **Moderate (0.50)**. La idea principal del modo Explained
@@ -291,7 +291,7 @@ Delta -9.07% — el sistema propone salir completamente de la posicion.
 
 ### rebalancing2-explained-finalreport
 
-![Explained final report](assets/rebalancing2-explained-finalreport.png)
+![Explained final report](assets/rebalancing-2-final-report.png)
 
 En esta captura estamos en la pestana **Final report** del modo Explained. Aca
 vemos la tabla completa de acciones con las 11 posiciones y cuatro pestanas:
@@ -316,7 +316,7 @@ informational purposes only."
 
 ### rebalancing3-timing-all-outputs
 
-![Timing overview](assets/rebalancing3-timing-all-outputs-.png.png)
+![Timing overview](assets/rebalancing-3-timing-table.png)
 
 En esta pestana vemos las 9 decisiones de **Timing**. La tabla incluye Ticker,
 Decision (badge Buy/Sell/Hold con color), Confidence (porcentaje), Drivers
@@ -337,7 +337,7 @@ individual, no un tag generico copiado del rebalanceo agregado.
 
 ### rebalancing4-timing-apple-sell-example
 
-![AAPL Sell drawer](assets/rebalancing4-timing-apple-sell-example.png)
+![AAPL Sell drawer](assets/rebalancing-4-aapl-sell.png)
 
 Al hacer click en un ticker del timing se abre este drawer lateral. En esta
 captura vemos el drawer de **AAPL** (accion: **Sell**).
@@ -365,7 +365,7 @@ de ejecutar la operacion, no despues.
 
 ### rebalancing4-timing-XOM-buy-example
 
-![XOM Buy drawer](assets/rebalancing4-timing-XOM-buy-example.png)
+![XOM Buy drawer](assets/rebalancing-5-xom-buy-timing.png)
 
 En esta captura vemos el drawer de **XOM** (Exxon Mobil, accion: **Buy**). Es
 el contrapunto de AAPL — el mismo layout pero con una decision de entrada.
@@ -395,7 +395,7 @@ convencimiento se esta moviendo el sistema, no solo si paso o no paso el veto.
 
 ### rebalancing5-timing-MSFT-hold (and bias-audit)-example
 
-![MSFT Hold + bias audit](assets/rebalancing5-timing-MSFT-hold%20(and%20bias-audit)-example.png)
+![MSFT Hold + bias audit](assets/rebalancing-6-msft-hold-bias-flag.png)
 
 En esta captura vemos el drawer de **MSFT** (accion: **Hold**). Es especialmente
 relevante porque vemos un **bias flag activo** — el sistema se esta auditando
