@@ -195,7 +195,7 @@ siempre dentro de los constraints formales.
 
 ### optimization1-sharpe-constrainst-certified
 
-![Optimization Sharpe](assets/optimization1-sharpe-constrainst-certified.png)
+![Optimization Sharpe](assets/optimization-1-max-sharpe.png)
 
 En este run vemos la corrida con objetivo **Maximize Sharpe Ratio** (risk-free
 rate: 0.02). Las metricas resultantes:
@@ -215,7 +215,7 @@ Weight Breakdown confirma los valores exactos con 4 decimales.
 
 ### optimization2-min_variance-constrainst-certified
 
-![Optimization Min Variance](assets/optimization2-min_variance-constrainst-certified.png)
+![Optimization Min Variance](assets/optimization-2-min-variance.png)
 
 En este run cambiamos el objetivo a **Minimize Variance**:
 - **Expected Return**: 39.09% anualizado
@@ -231,7 +231,7 @@ relativo. Misma certificacion de constraints.
 
 ### optimization3-maxreturn-constrainst-certified
 
-![Optimization Max Return](assets/optimization3-maxreturn-constrainst-certified.png)
+![Optimization Max Return](assets/optimization-3-max-return.png)
 
 En este run corremos con objetivo **Maximize Return**:
 - **Expected Return**: 38.08% anualizado
