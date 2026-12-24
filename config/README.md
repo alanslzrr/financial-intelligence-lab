@@ -50,3 +50,11 @@ FRED needs a real account (user/password). Once you're in, select **Request or v
 ### OpenAI 
 
 You can find your Secret API key on the API key page. https://platform.openai.com/api-keys
+
+## Checking the keys
+
+`backend/scripts/check_integrations.py` sends real requests to Alpha Vantage and OpenAI with the configured keys and prints the result. It uses quota, so it is not part of the test suite. Run it from `backend/`:
+
+```bash
+python -m scripts.check_integrations
+```
