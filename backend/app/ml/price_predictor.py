@@ -24,7 +24,7 @@ import torch
 from torch import nn
 
 from app.core.paths import DATASETS_ROOT, ML_MODELS_ROOT
-from app.ml.feature_builder import align_feature_columns, build_features, feature_columns_from_frame
+from app.ml.feature_builder import align_feature_columns, build_features
 
 
 logger = logging.getLogger(__name__)

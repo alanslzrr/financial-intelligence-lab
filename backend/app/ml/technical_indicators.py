@@ -12,7 +12,6 @@ we use these indicators to feed ai-generated analysis.
 """
 import logging
 from typing import List, Dict, Any, Optional
-from decimal import Decimal
 import pandas as pd
 import numpy as np
 
@@ -107,7 +106,7 @@ class TechnicalIndicators:
             dict with macd, signal and histogram or none
         """
         if len(prices) < slow_period + signal_period:
-            logger.warning(f"insuficientes datos para calcular macd")
+            logger.warning("insuficientes datos para calcular macd")
             return None
 
         try:
