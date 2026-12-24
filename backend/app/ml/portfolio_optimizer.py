@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import time
 from pathlib import Path
@@ -307,7 +308,15 @@ class PortfolioOptimizer:
                 turnover_terms.append(delta)
             # Notebook 03 defines turnover as total absolute weight change:
             # sum(abs(w_new - w_old)). Keep the runtime convention identical.
-            max_turnover = int(round(float(config["max_turnover"]) * SCALE))
+            # current weights are rounded to the integer grid here, so the error
+            # is reserved: the limit has to hold for the original weights.
+            rounding_error = sum(
+                abs(float(weight) * SCALE - scaled)
+                for weight, scaled in zip(current_weights, current_scaled)
+            )
+            max_turnover = max(
+                0, math.floor(float(config["max_turnover"]) * SCALE - rounding_error + 1e-6)
+            )
             model.Add(sum(turnover_terms) <= max_turnover)
 
         objective_terms = []
