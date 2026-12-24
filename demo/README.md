@@ -112,7 +112,7 @@ combinando la exposicion del portafolio con el sentiment de FinBERT.
 
 ### SentimentAnalyisis1-AAPL-Example
 
-![Sentiment AAPL](assets/SentimentAnalyisis1-AAPL-Example.png)
+![Sentiment AAPL](assets/sentiment-analysis-1-aapl.png)
 
 En esta captura vemos el analisis de sentimiento para **AAPL** (Apple Inc.).
 El usuario ingresa el simbolo en "Asset Symbol" y pulsa **Analyze**.
@@ -152,7 +152,7 @@ calcula el promedio ponderado como score global.
 
 ### PricePrediction1-PEP-Example
 
-![Price Prediction PEP](assets/PricePrediction1-PEP-Example.png)
+![Price Prediction PEP](assets/price-prediction-1-pep.png)
 
 En esta captura vemos la prediccion para **PEP** (PepsiCo) con horizonte de
 **5 dias**. El usuario elige el simbolo y el horizonte (1, 3 o 5 dias). La nota
