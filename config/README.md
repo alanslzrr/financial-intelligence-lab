@@ -27,25 +27,25 @@ The only mandatory value is `SECRET_KEY` (generate one with `openssl rand -hex 3
 
 Register at https://twelvedata.com/register. Any email works, no Google auth required. After logging in, select **API Keys** in the left panel and copy your key.
 
-![twelve data api key panel](assets/panel-fred-apikey.png)
+![twelve data api key panel](assets/twelve-data-api-keys.png)
 
 ### Finnhub
 
 Same flow at https://finnhub.io/login. Any email works — log in and the key is on the dashboard.
 
-![finnhub dashboard](assets/dashboard-finnhub.png)
+![finnhub dashboard](assets/finnhub-dashboard.png)
 
 ### Alpha vantage
 
 Same idea — you can claim a key with just an email, no user/password required.
 
-![alpha vantage claim api key](assets/alpha-vntage-claim-apikey.png)
+![alpha vantage claim api key](assets/alpha-vantage-claim-api-key.png)
 
 ### FRED
 
 FRED needs a real account (user/password). Once you're in, select **Request or view your API keys** — it will ask you to authenticate again and open https://fredaccount.stlouisfed.org/apikeys, where the key is ready to copy.
 
-![fred panel](assets/fred-panel1.png)
+![fred panel](assets/fred-api-keys.png)
 
 ### OpenAI 
 
