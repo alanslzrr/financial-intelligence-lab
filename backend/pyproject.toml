@@ -1,0 +1,36 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+xfail_strict = true
+filterwarnings = [
+    # third-party noise from the pinned versions; none of it is actionable here
+    "ignore:'crypt' is deprecated:DeprecationWarning",
+    "ignore:datetime.datetime.utcnow:DeprecationWarning",
+    'ignore:\s*on_event is deprecated:DeprecationWarning',
+    "ignore:Dialect sqlite.pysqlite does .not. support Decimal:sqlalchemy.exc.SAWarning",
+    "ignore:Support for class-based `config`:DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = false
+show_missing = false
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+# syntax errors, undefined names, unused code and statement-level mistakes.
+# formatting and import order are left to the author.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# models are imported for their side effect: registering tables on the metadata
+"alembic/env.py" = ["E402", "F401"]
+# the environment has to be set before the application is imported
+"tests/conftest.py" = ["E402"]

@@ -21,9 +21,9 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import time
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -307,7 +307,15 @@ class PortfolioOptimizer:
                 turnover_terms.append(delta)
             # Notebook 03 defines turnover as total absolute weight change:
             # sum(abs(w_new - w_old)). Keep the runtime convention identical.
-            max_turnover = int(round(float(config["max_turnover"]) * SCALE))
+            # current weights are rounded to the integer grid here, so the error
+            # is reserved: the limit has to hold for the original weights.
+            rounding_error = sum(
+                abs(float(weight) * SCALE - scaled)
+                for weight, scaled in zip(current_weights, current_scaled)
+            )
+            max_turnover = max(
+                0, math.floor(float(config["max_turnover"]) * SCALE - rounding_error + 1e-6)
+            )
             model.Add(sum(turnover_terms) <= max_turnover)
 
         objective_terms = []
@@ -321,7 +329,11 @@ class PortfolioOptimizer:
 
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = 2.0
-        solver.parameters.num_search_workers = 8
+        # parallel workers return whichever optimal solution is found first, so
+        # the same seed could give different weights. one worker is reproducible
+        # unless the time limit above interrupts the search.
+        solver.parameters.num_search_workers = 1
+        solver.parameters.random_seed = self.random_seed
         start = time.perf_counter()
         status = solver.Solve(model)
         elapsed_ms = int((time.perf_counter() - start) * 1000)

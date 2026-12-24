@@ -1,16 +1,21 @@
 """
-test script to verify external integrations.
+manual check of the external integrations.
 
-this script checks that:
+it sends real requests to alpha vantage and openai with the keys in config/.env,
+so it is not part of the test suite. this script checks that:
 1. the alpha vantage client works correctly
 2. the openai client works correctly
 3. technical indicators are calculated correctly
 4. api keys are configured
 
 run from backend/:
-    python test_integrations.py
+    python -m scripts.check_integrations
 """
 import logging
+
+from app.clients.alpha_vantage_client import AlphaVantageClient
+from app.clients.openai_client import OpenAIClient
+from app.ml.technical_indicators import TechnicalIndicators
 
 # set up logging so we can see errors
 logging.basicConfig(
@@ -18,15 +23,11 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 )
 
-from app.clients.alpha_vantage_client import AlphaVantageClient
-from app.clients.openai_client import OpenAIClient
-from app.ml.technical_indicators import TechnicalIndicators
 
-
-def test_alpha_vantage():
-    """tests the alpha vantage client."""
+def check_alpha_vantage():
+    """checks the alpha vantage client."""
     print("\n" + "="*32)
-    print("TEST 1: Alpha Vantage Client")
+    print("CHECK 1: Alpha Vantage Client")
     print("="*32)
 
     try:
@@ -36,7 +37,7 @@ def test_alpha_vantage():
             quote = client.get_quote("AAPL")
 
             if quote:
-                print(f"quote received:")
+                print("quote received:")
                 print(f"   symbol: {quote['symbol']}")
                 print(f"   price: ${quote['price']:.2f}")
                 print(f"   volume: {quote['volume']:,}")
@@ -62,10 +63,10 @@ def test_alpha_vantage():
         print(f"unexpected error: {e}")
 
 
-def test_openai():
-    """tests the openai client."""
+def check_openai():
+    """checks the openai client."""
     print("\n" + "="*32)
-    print("TEST 2: OpenAI Client")
+    print("CHECK 2: OpenAI Client")
     print("="*32)
 
     try:
@@ -88,7 +89,7 @@ def test_openai():
         analysis = client.generate_analysis(prompt, max_completion_tokens=500)
 
         if analysis:
-            print(f"analysis generated:")
+            print("analysis generated:")
             print(f"\n{analysis[:200]}...")
         else:
             print("could not generate analysis")
@@ -97,10 +98,10 @@ def test_openai():
         print(f"error: {e}")
 
 
-def test_technical_indicators():
-    """tests the technical indicators processor."""
+def check_technical_indicators():
+    """checks the technical indicators processor."""
     print("\n" + "="*32)
-    print("TEST 3: Technical Indicators")
+    print("CHECK 3: Technical Indicators")
     print("="*32)
 
     try:
@@ -132,7 +133,7 @@ def test_technical_indicators():
 
         if indicators.get('moving_averages'):
             mas = indicators['moving_averages']
-            print(f"   moving averages:")
+            print("   moving averages:")
             for period, value in sorted(mas.items()):
                 print(f"      MA{period}: ${value:.2f}")
 
@@ -147,19 +148,19 @@ def test_technical_indicators():
 
 
 def main():
-    """runs all tests."""
+    """runs all checks."""
     print("\n" + "="*32)
-    print("EXTERNAL INTEGRATION TESTS")
+    print("EXTERNAL INTEGRATION CHECKS")
     print("="*32)
 
-    # test 1: alpha vantage
-    test_alpha_vantage()
+    # check 1: alpha vantage
+    check_alpha_vantage()
 
-    # test 2: openai
-    test_openai()
+    # check 2: openai
+    check_openai()
 
-    # test 3: technical indicators
-    test_technical_indicators()
+    # check 3: technical indicators
+    check_technical_indicators()
 
 
 if __name__ == "__main__":

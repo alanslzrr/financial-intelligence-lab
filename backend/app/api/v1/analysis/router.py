@@ -16,9 +16,7 @@ from app.middleware.dependencies import get_db, get_current_active_user
 from app.models.user import User
 from app.services.analysis_service import AnalysisService
 from app.schemas.analysis import (
-    AnalysisRequest,
-    AnalysisResponse,
-    AnalysisRequestStatus
+    AnalysisResponse
 )
 
 

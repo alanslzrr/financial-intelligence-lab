@@ -13,7 +13,6 @@ active user because it mutates local state.
 from typing import List, Optional
 from datetime import datetime
 from decimal import Decimal
-from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 

@@ -7,6 +7,7 @@ searching by email, managing profiles and handling sessions
 from typing import Optional, List
 from uuid import UUID
 from datetime import datetime
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.repositories.base import BaseRepository
@@ -32,7 +33,8 @@ class UserRepository(BaseRepository[User]):
             user if found, none otherwise
         """
         return self.db.query(User).filter(
-            User.email.ilike(email)  # ilike for case-insensitive match
+            # not ilike: '_' and '%' are valid in an address and would match as wildcards
+            func.lower(User.email) == email.lower()
         ).first()
 
     def get_with_profile(self, user_id: UUID) -> Optional[User]:

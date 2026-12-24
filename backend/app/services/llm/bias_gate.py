@@ -176,7 +176,7 @@ class BiasGateService:
             if ticker not in candidate_tickers:
                 continue
             bias_type = item.get("bias_type")
-            if bias_type not in ALLOWED_BIAS_TYPES:
+            if not isinstance(bias_type, str) or bias_type not in ALLOWED_BIAS_TYPES:
                 continue
             reason = str(item.get("reason", "")).strip()
             if not reason:

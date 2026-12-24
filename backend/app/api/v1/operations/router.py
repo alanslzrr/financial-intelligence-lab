@@ -13,7 +13,6 @@ all endpoints require authentication and we check portfolio ownership
 from typing import List, Optional
 from uuid import UUID
 from datetime import date
-from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 

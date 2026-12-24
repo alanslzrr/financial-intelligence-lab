@@ -1,28 +1,18 @@
-# vision
+# Volatility and regime outputs
 
-Outputs from notebook 04 (volatility prediction with CWT scalograms).
+Files written by [notebook 04](../../../notebooks/04_volatility_prediction.ipynb) (volatility forecasts) and [notebook 06](../../../notebooks/06_visual_regime_module.ipynb) (regime detection).
 
-## files
+| File | Content |
+|---|---|
+| `parkinson_volatility.parquet` | Daily Parkinson volatility of the 52 stocks, 68,195 rows |
+| `vol_predictions_<RUN_TAG>.parquet` | Walk-forward forecasts of four models: trailing mean, HAR-RV, LSTM and LSTM with scalogram embeddings, 5,251 rows |
+| `vol_metrics.json` | MSE, RMSE, MAE and R² per model |
+| `signal_value.json` | MAE of HAR-RV and of the model with embeddings against the trailing 5-day mean |
+| `example_scalogram.png` | Sample wavelet scalogram |
+| `regime_module/test_metrics.json` | Regime detection: metrics per quarter and pooled, for the CNN and the logistic regression |
+| `regime_module/test_predictions.parquet` | Probabilities and targets of the 5,200 test samples |
+| `embeddings_<RUN_TAG>/` | ViT-B/16 embeddings, one file per sample. Not included in Git |
 
-| file | format | description |
-|---|---|---|
-| `parkinson_volatility.parquet` | parquet | daily Parkinson volatility for all 52 tickers (68,195 rows) |
-| `vol_predictions_<RUN_TAG>.parquet` | parquet | walk-forward predictions from 4 models: naive, HAR-RV, LSTM-only, dual-path (5,251 rows) |
-| `vol_metrics.json` | json | aggregate MSE, RMSE, MAE, R² per model |
-| `signal_value.json` | json | MAE comparison of HAR-RV and dual-path vs trailing 5-day average |
-| `example_scalogram.png` | png | one sample CWT scalogram for visual reference |
-| `embeddings_<RUN_TAG>/` | .npy | cached ViT-B/16 embeddings, one per sample (13,004 files, ~40 MB). **git-ignored** |
+`RUN_TAG` encodes the parameters of the run, so that files from different settings are not mixed: `lb60_h5_img224_cmor1.5-1.0` stands for a window of 60 days, a horizon of 5 days, images of 224 pixels and the complex Morlet wavelet.
 
-## RUN_TAG
-
-Cache files are tagged with experiment parameters to avoid stale reuse:
-
-```
-RUN_TAG = f"lb{LOOKBACK}_h{HORIZON}_img{IMG_SIZE}_{WAVELET}"
-```
-
-Current tag is `lb60_h5_img224_cmor1.5-1.0`
-
-## how to regenerate
-
-If we need to regenerate, we need to run notebook `04_volatility_prediction.ipynb`. Set `FORCE_RECOMPUTE = True` in the setup cell to force re-extraction of embeddings and retraining.
+To rebuild the files, run notebook 04 and then notebook 06. In notebook 04, `FORCE_RECOMPUTE = True` repeats the extraction of embeddings and the training.

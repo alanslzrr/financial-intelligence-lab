@@ -2,8 +2,6 @@
 pydantic schemas for authentication requests and responses
 we validate password strength with custom validators
 """
-from typing import Optional
-from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field, field_validator
 import re
 

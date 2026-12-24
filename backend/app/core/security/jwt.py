@@ -12,6 +12,8 @@ jwt is nice because:
 """
 from datetime import datetime, timedelta
 from typing import Dict, Optional
+from uuid import uuid4
+
 from jose import JWTError, jwt
 
 from app.core.config import settings
@@ -55,7 +57,8 @@ class JWTHandler:
         expire = datetime.utcnow() + timedelta(minutes=self.access_token_expire_minutes)
         to_encode.update({
             "exp": expire,
-            "type": "access"
+            "type": "access",
+            "jti": uuid4().hex,
         })
         return jwt.encode(to_encode, self.secret_key, algorithm=self.algorithm)
     
@@ -76,7 +79,10 @@ class JWTHandler:
         expire = datetime.utcnow() + timedelta(days=self.refresh_token_expire_days)
         to_encode.update({
             "exp": expire,
-            "type": "refresh"
+            "type": "refresh",
+            # exp has one-second resolution: without an id, two tokens issued in
+            # the same second are identical and collide in user_sessions
+            "jti": uuid4().hex,
         })
         return jwt.encode(to_encode, self.secret_key, algorithm=self.algorithm)
     
