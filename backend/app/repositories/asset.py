@@ -41,7 +41,7 @@ class AssetRepository(BaseRepository[Asset]):
                 Asset.symbol.ilike(search),
                 Asset.name.ilike(search)
             ),
-            Asset.is_active == True
+            Asset.is_active.is_(True)
         ).limit(limit).all()
 
     def get_or_create(self, symbol: str, name: str, asset_type: AssetType,
