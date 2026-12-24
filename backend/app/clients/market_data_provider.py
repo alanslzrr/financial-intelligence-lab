@@ -54,8 +54,10 @@ class MarketDataProvider:
         self._td = TwelveDataClient() if settings.TWELVE_DATA_API_KEY else None
 
         providers = []
-        if self._av: providers.append("alpha_vantage")
-        if self._td: providers.append("twelve_data")
+        if self._av:
+            providers.append("alpha_vantage")
+        if self._td:
+            providers.append("twelve_data")
         logger.info(f"market data providers initialized: {providers}")
 
     def _av_available(self) -> bool:
@@ -162,5 +164,7 @@ class MarketDataProvider:
         return []
 
     def close(self):
-        if self._av: self._av.close()
-        if self._td: self._td.close()
+        if self._av:
+            self._av.close()
+        if self._td:
+            self._td.close()

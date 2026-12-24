@@ -7,7 +7,7 @@ through the openai responses api.
 import json
 import logging
 from typing import Optional, Dict, Any, List
-from openai import OpenAI, OpenAIError
+from openai import OpenAI
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)

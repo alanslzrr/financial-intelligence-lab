@@ -10,8 +10,7 @@ official docs: https://www.alphavantage.co/documentation/
 """
 import logging
 from typing import Optional, Dict, List, Any
-from datetime import datetime, timedelta
-from decimal import Decimal
+from datetime import datetime
 
 import httpx
 from app.core.config import settings
