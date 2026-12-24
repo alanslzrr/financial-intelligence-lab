@@ -12,7 +12,6 @@ when users trade new symbols
 import uuid
 import enum
 from datetime import datetime
-from decimal import Decimal
 
 from sqlalchemy import Column, String, DateTime, ForeignKey, Numeric, Enum as SQLEnum, Text, UniqueConstraint, Index, Boolean
 from sqlalchemy.dialects.postgresql import UUID

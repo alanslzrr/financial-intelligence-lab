@@ -14,10 +14,9 @@ the cache system lets us:
 """
 import uuid
 import enum
-from datetime import datetime, timedelta
-from decimal import Decimal
+from datetime import datetime
 
-from sqlalchemy import Column, String, DateTime, ForeignKey, Enum as SQLEnum, Text, JSON, Boolean
+from sqlalchemy import Column, String, DateTime, ForeignKey, Enum as SQLEnum, Text, JSON
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 

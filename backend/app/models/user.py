@@ -10,9 +10,8 @@ we keep simple business methods here (like verify_password) but delegate complex
 """
 import uuid
 from datetime import datetime
-from typing import Optional
 
-from sqlalchemy import Column, String, Boolean, DateTime, ForeignKey, Text, JSON
+from sqlalchemy import Column, String, Boolean, DateTime, ForeignKey, JSON
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from passlib.context import CryptContext
