@@ -30,6 +30,8 @@ httpx==0.25.2
 # Redis / Task Queue
 redis==5.2.1
 celery[redis]==5.4.0
+# newer kombu releases refuse redis-py below 6.1, so the worker does not start
+kombu==5.5.4
 flower==2.0.1
 
 # Testing
