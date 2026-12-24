@@ -30,8 +30,11 @@ class OperationCreate(BaseModel):
     @field_validator('asset_symbol')
     @classmethod
     def validate_symbol(cls, v: str) -> str:
-        # normalize to uppercase and trim spaces
-        return v.upper().strip()
+        # normalize to uppercase and trim spaces; min_length runs before trimming
+        v = v.upper().strip()
+        if not v:
+            raise ValueError('el simbolo no puede estar vacio')
+        return v
 
     model_config = {"json_schema_extra": {
         "example": {

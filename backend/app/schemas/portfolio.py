@@ -40,8 +40,11 @@ class PortfolioCreate(BaseModel):
     @field_validator('name')
     @classmethod
     def validate_name(cls, v: str) -> str:
-        # trim spaces
-        return v.strip()
+        # min_length runs before trimming, so blank names are rejected here
+        v = v.strip()
+        if not v:
+            raise ValueError('el nombre no puede estar vacio')
+        return v
 
     model_config = {"json_schema_extra": {
         "example": {
@@ -70,6 +73,16 @@ class PortfolioUpdate(BaseModel):
         v = v.upper()
         if len(v) != 3 or not v.isalpha():
             raise ValueError('moneda debe ser codigo iso 4217 de 3 letras')
+        return v
+
+    @field_validator('name')
+    @classmethod
+    def validate_name(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        v = v.strip()
+        if not v:
+            raise ValueError('el nombre no puede estar vacio')
         return v
 
     model_config = {"json_schema_extra": {
