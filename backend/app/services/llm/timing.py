@@ -318,10 +318,10 @@ def _parse_llm_decisions(
         if ticker not in allowed_symbols:
             continue
         decision = item.get("decision")
-        if decision not in ALLOWED_CHOICES:
+        if not isinstance(decision, str) or decision not in ALLOWED_CHOICES:
             continue
         confidence = item.get("confidence")
-        if confidence not in {"High", "Medium", "Low"}:
+        if not isinstance(confidence, str) or confidence not in {"High", "Medium", "Low"}:
             confidence = "Medium"
         justification = str(item.get("justification", "")).strip()[:600]
         if not justification:

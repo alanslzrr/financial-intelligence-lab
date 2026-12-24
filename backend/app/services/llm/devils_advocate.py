@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from typing import get_args
 
 from app.clients.openai_client import OpenAIClient
@@ -182,7 +183,7 @@ class DevilsAdvocateService:
             if ticker not in allowed_tickers:
                 continue
             severity = item.get("severity")
-            if severity not in ALLOWED_SEVERITY:
+            if not isinstance(severity, str) or severity not in ALLOWED_SEVERITY:
                 continue
             issue = str(item.get("issue", "")).strip()
             if not issue:
@@ -193,6 +194,9 @@ class DevilsAdvocateService:
             try:
                 adj_value = float(adj) if adj is not None else None
             except (TypeError, ValueError):
+                adj_value = None
+            # json.loads accepts NaN and Infinity, which cannot be sent back as json
+            if adj_value is not None and not math.isfinite(adj_value):
                 adj_value = None
 
             enriched_by_ticker[ticker] = Challenge(
@@ -234,7 +238,7 @@ def _merge_sector_risks(
         if key in seen:
             continue
         severity = item.get("severity")
-        if severity not in ALLOWED_SEVERITY:
+        if not isinstance(severity, str) or severity not in ALLOWED_SEVERITY:
             severity = "medium"
         sector = item.get("sector")
         merged.append(
