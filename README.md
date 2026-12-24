@@ -1,5 +1,7 @@
 # Financial Intelligence Lab
 
+[![CI](https://github.com/alanslzrr/financial-intelligence-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/alanslzrr/financial-intelligence-lab/actions/workflows/ci.yml)
+
 For this project, I decided to focus on how AI could enter a financial workflow in a way that was not only analytical, but also useful for portfolio decisions.
 
 I started by reading recent research on AI, LLMs, and financial prediction systems. A pattern that appeared again and again was that many papers reported interesting signals, but still left clear gaps between analysis and action. Some systems were strong at sentiment, others at forecasting, others at portfolio optimization, but they were usually studied as separate pieces.
@@ -161,6 +163,37 @@ npm run dev
 
 The backend container runs `alembic upgrade head` before starting the API, so a
 fresh local database gets the same schema as the application models.
+
+## Testing
+
+The backend suite runs without a network connection, a database server, a GPU or
+API keys. It uses in-memory SQLite, stubbed language model replies, and the price
+files and LSTM weights stored in this repository.
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+ruff check .
+pytest --cov
+```
+
+The frontend is checked with the linter, the type checker and a production build:
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+The CI workflow runs both on every pull request and on every push to `main`.
+
+The suite does not cover the Alembic migrations, PostgreSQL-specific behaviour,
+the Celery tasks, or FinBERT and ViT inference. Two tests are marked as expected
+failures: they document that the price cache measures its age from the trading
+date and not from the time of the request. To check the Alpha Vantage and OpenAI
+keys with real requests, see [`config/README.md`](config/README.md#checking-the-keys).
 
 ## What The App Layer Is And Is Not
 
