@@ -429,7 +429,7 @@ recomienda, se audita a si mismo buscando sesgos en su propia logica.
 
 ### OportunityScout1
 
-![Scout setup](assets/OportunityScout1.png)
+![Scout setup](assets/opportunity-scout-1-setup.png)
 
 En esta captura vemos el panel de configuracion del Opportunity Scout. La idea
 principal aca es poder correr un screener sobre un universo de tickers con
@@ -466,7 +466,7 @@ pipeline, y esto es principalmente porque cada evaluacion del universo es cara
 
 ### OportunityScout2-Result
 
-![Scout results](assets/OportunityScout2-Result.png)
+![Scout results](assets/opportunity-scout-2-results.png)
 
 En esta captura vemos los resultados del scout con la tabla **Ranked
 Opportunities**:
@@ -495,7 +495,7 @@ reasoning. They are informational and do not constitute investment advice."
 
 ### OportunityScout3-ViewResult
 
-![Scout drawer - PEP breakdown](assets/OportunityScout3-ViewResult.png)
+![Scout drawer - PEP breakdown](assets/opportunity-scout-3-pep-breakdown.png)
 
 Al hacer click en **Review** de una fila abrimos este drawer con el breakdown
 completo. En esta captura vemos el detalle de **PEP** (rank #1, BUY_CANDIDATE).
@@ -543,7 +543,7 @@ que la generaron.
 
 ### OportunityScout4-Review-QA-result
 
-![Scout drawer - QA chat](assets/OportunityScout4-Review-QA-result.png)
+![Scout drawer - QA chat](assets/opportunity-scout-4-pep-questions.png)
 
 En esta captura vemos las secciones finales del drawer de PEP, incluida la
 parte de Q&A contextualizado.
