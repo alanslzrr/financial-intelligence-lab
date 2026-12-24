@@ -2,7 +2,7 @@ import uuid
 from sqlalchemy import (Column, String, Integer, Boolean, Numeric,
                         DateTime, ForeignKey, text)
 from sqlalchemy.dialects.postgresql import UUID, JSONB
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import backref, relationship
 from app.core.database.session import Base
 
 
@@ -27,4 +27,13 @@ class RebalancingRecommendation(Base):
     created_at = Column(DateTime(timezone=True), server_default=text("now()"))
 
     # relationships
-    portfolio = relationship("Portfolio", backref="rebalancing_recommendations")
+    # without the cascade, deleting a portfolio sets portfolio_id to null and
+    # violates the not-null constraint instead of removing the recommendations
+    portfolio = relationship(
+        "Portfolio",
+        backref=backref(
+            "rebalancing_recommendations",
+            cascade="all, delete-orphan",
+            passive_deletes=True,
+        ),
+    )
