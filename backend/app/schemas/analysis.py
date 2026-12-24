@@ -25,6 +25,17 @@ class TechnicalIndicators(BaseModel):
     volatility: Optional[Decimal] = None  # volatility (standard deviation)
     trend: Optional[str] = None  # trend: BULLISH, BEARISH, NEUTRAL
 
+    @model_validator(mode='before')
+    @classmethod
+    def read_moving_averages(cls, data):
+        # the calculator stores {"moving_averages": {period: value}}; the period
+        # is an int in memory and a string once it is read back from the database
+        averages = data.get('moving_averages') if isinstance(data, dict) else None
+        if not averages:
+            return data
+        by_period = {str(period): value for period, value in averages.items()}
+        return {'sma_20': by_period.get('20'), 'sma_50': by_period.get('50'), **data}
+
     model_config = {"json_schema_extra": {
         "example": {
             "rsi": "65.5",
