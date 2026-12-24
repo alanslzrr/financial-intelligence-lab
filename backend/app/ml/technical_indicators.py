@@ -196,8 +196,8 @@ class TechnicalIndicators:
             # calculate log returns
             returns = np.log(prices_series / prices_series.shift(1))
 
-            # calculate standard deviation of returns
-            volatility = returns.std()
+            # calculate standard deviation of the last `period` returns
+            volatility = returns.tail(period).std()
 
             # annualize (assuming 252 trading days)
             annualized_volatility = volatility * np.sqrt(252) * 100
