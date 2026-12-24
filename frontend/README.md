@@ -42,7 +42,7 @@ CI runs the linter, the type checker and the build. There are no automated tests
 | `/rebalancing` | Rebalancing plan, with or without explanations | `rebalancing/{portfolio_id}`, `rebalancing/{portfolio_id}/explain` |
 | `/profile` | User data and password | `users/me` |
 
-The routes `analysis`, `volatility` and `ablation` of the backend have no page.
+The routes `analysis`, `volatility`, `ablation` and `tasks` of the backend have no page.
 
 ## Structure
 

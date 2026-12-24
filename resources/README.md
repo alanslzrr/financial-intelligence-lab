@@ -44,7 +44,7 @@ The weights are downloaded on first use and are not stored in Git.
 
 | Service | Endpoints used by the backend | Variable |
 |---|---|---|
-| [Alpha Vantage](https://www.alphavantage.co/documentation/) | `GLOBAL_QUOTE`, `TIME_SERIES_DAILY`, `SYMBOL_SEARCH`, `NEWS_SENTIMENT` | `ALPHA_VANTAGE_API_KEY` |
+| [Alpha Vantage](https://www.alphavantage.co/documentation/) | `GLOBAL_QUOTE`, `TIME_SERIES_DAILY`, `SYMBOL_SEARCH` | `ALPHA_VANTAGE_API_KEY` |
 | [Twelve Data](https://twelvedata.com/docs) | `quote`, `time_series` and `symbol_search`, when Alpha Vantage is not available | `TWELVE_DATA_API_KEY` |
 | [Finnhub](https://finnhub.io/docs/api) | `company-news` | `FINNHUB_API_KEY` |
 | [OpenAI](https://platform.openai.com/docs/api-reference/responses) | Responses API, for written explanations | `OPENAI_API_KEY` |

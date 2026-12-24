@@ -27,7 +27,7 @@ The universe has 52 stocks in 10 sectors, with daily prices from January 2020 to
 | [Volatility forecast](#volatility) (ViT and LSTM) | RMSE, 5-day volatility | 0.00672 | 0.00616, HAR-RV | **No** |
 | [Regime detection](#regime-detection) (CNN) | AUROC | 0.610 | 0.717, HAR with logistic regression | **No** |
 | [Full pipeline](#ablation) (V4) | Sharpe ratio | 1.38 | 0.61, equal weight | Not significant |
-| [Constraint solver](#portfolio-optimiser) (CP-SAT) | Mean monthly turnover | 34.8% | 131.1%, same signals without solver | Yes |
+| [Constraint solver](#portfolio-optimiser) (CP-SAT) | Mean monthly turnover, seed 42 | 34.8% | 131.1%, same signals without solver | Yes |
 
 ### Ablation
 
@@ -43,7 +43,7 @@ Each variant rebalances once a month, 24 times in total. The search is stochasti
 | **V4** | All three | Yes | **1.38** | -0.03 to 2.96 | 18.60% | -15.58% |
 | V5 | All three | No | 1.13 | -0.21 to 2.52 | 18.12% | -15.97% |
 
-Differences in Sharpe ratio (first variant minus second), from 10,000 circular block bootstrap draws with blocks of 22 days:
+Mean difference in Sharpe ratio (first variant minus second) over 10,000 circular block bootstrap draws with blocks of 22 days. The means can differ slightly from the subtraction of the values above:
 
 | Comparison | Question | Difference | 95% interval | p |
 |---|---|---:|---:|---:|
@@ -59,6 +59,8 @@ Differences in Sharpe ratio (first variant minus second), from 10,000 circular b
 Source: [bootstrap_results.json](resources/datasets/ablation/bootstrap_results.json), [paper_table.json](resources/datasets/ablation/paper_table.json) and [notebook 05](notebooks/05_ablation_experiment.ipynb).
 
 ### Portfolio optimiser
+
+The figures in this section refer to random seed 42, the only one with a stored rebalancing log. The mean turnover includes the first purchase.
 
 CP-SAT found a feasible portfolio in all 96 rebalances of V1 to V4 and proved optimality in 94 of them within the limit of 2 seconds. V5 uses the same signals as V4 but only clips and renormalises the weights: it holds up to 40 assets, against a limit of 20, and its turnover never falls below 90% per month.
 
@@ -159,7 +161,7 @@ Celery workers for long tasks, Redis and Flower are part of the Compose file. Th
 
 ## Method
 
-1. **Data.** Prices and fundamentals come from Yahoo Finance, news from [FNSPID](https://huggingface.co/datasets/Zihan1004/FNSPID) and eight macroeconomic series from FRED. The universe contains the stocks with at least 500 articles between 2020 and 2023.
+1. **Data.** Prices and fundamentals come from Yahoo Finance, news from [FNSPID](https://huggingface.co/datasets/Zihan1004/FNSPID) and eight macroeconomic series from FRED. The universe contains the 52 stocks of a manually chosen watchlist of about 120 tickers that have at least 500 articles between 2020 and 2023; 606 tickers of the dataset reach that threshold ([coverage](resources/datasets/metadata/fnspid_coverage.csv)).
 2. **Sentiment.** FinBERT scores 163,099 headlines, a total that includes the articles filed under the second Alphabet share class. Scores are averaged per stock and day; days without news stay empty.
 3. **Return forecast.** One LSTM per stock uses the last 60 days. Training samples whose 5-day label reaches the test month are removed.
 4. **Optimisation.** The signals are 20-day momentum, 30-day mean sentiment and the latest forecast, standardised across stocks. A genetic algorithm written in NumPy (population 200, up to 300 generations) maximises the ratio between the combined signal and portfolio risk, with a Ledoit-Wolf covariance over 252 days. CP-SAT then finds the closest portfolio that meets all limits: at most 25% per asset, at least 3% if held, 40% per sector, 20 assets and a turnover cap.
@@ -185,7 +187,7 @@ The language model does not choose weights. The optimiser runs first, and determ
 
 The [demonstration guide](demo/README.md) describes every page.
 
-The API also covers accounts, portfolios, operations and market data. Three groups of routes have no page in the interface: volatility, written analyses and the stored ablation results.
+The API also covers accounts, portfolios, operations and market data. Four groups of routes have no page in the interface: volatility, written analyses, the stored ablation results and the status of background tasks.
 
 ## Repository structure
 
@@ -269,13 +271,13 @@ npm run build
 
 The [CI workflow](.github/workflows/ci.yml) runs both on every pull request and on every push to `main`.
 
-The backend suite has 294 tests and covers 80% of the statements. Two tests are marked as expected failures: they document that the price cache measures its age from the trading date and not from the time of the request. The suite does not cover the Alembic migrations, PostgreSQL-specific behaviour, the Celery tasks, or FinBERT and ViT inference. The interface has no automated tests. To check the Alpha Vantage and OpenAI keys with real requests, see [`config/README.md`](config/README.md#checking-the-keys).
+The backend suite has 294 tests and covers 80% of the backend code, counting statements and branches. Two tests are marked as expected failures: they document that the price cache measures its age from the trading date and not from the time of the request. The suite does not cover the Alembic migrations, PostgreSQL-specific behaviour, the Celery tasks, or FinBERT and ViT inference. The interface has no automated tests. To check the Alpha Vantage and OpenAI keys with real requests, see [`config/README.md`](config/README.md#checking-the-keys).
 
 ## Limitations
 
 - **One test period.** Two years and 24 rebalances give wide intervals. The ablation cannot detect differences of the size observed.
 - **No transaction costs.** Commissions, spreads and market impact are not modelled, and the Sharpe ratio uses a risk-free rate of zero.
-- **Selection bias.** The stocks were chosen by news coverage in 2020 to 2023, which includes the test period, and all of them were still listed in March 2025.
+- **Selection bias.** The stocks come from a manually chosen watchlist filtered by news coverage in 2020 to 2023, which includes the test period, and all of them were still listed in March 2025.
 - **Dependence on the random seed.** The Sharpe ratio of V4 has a standard deviation of 0.25 between seeds, and that of V1 0.34. With seed 42 alone, V4 (1.08) is below V1 (1.47) and V2 (1.83).
 - **Weight of the forecast not identified.** The LSTM forecasts begin in January 2022, so this signal was zero in the period used to choose the weights. The value of 0.05 is not supported by data.
 - **Possible leakage.** Notebooks 04 and 06 do not remove training samples whose 5-day target reaches the test quarter. News carries a date without a time, so headlines published after the close count as known on that day.
