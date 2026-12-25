@@ -7,6 +7,8 @@
 
 **An investment plan with its reasons, and the evidence of what each model really adds.**
 
+[Project presentation](https://alansalazar.com/projects/financial-intelligence-lab/1)
+
 This project comes from the need to know whether news analysis and prediction models improve an investment decision or only make it more complex. Its main value is a measured answer: it builds the monthly plan, explains it and measures the contribution of every part, including those that add nothing.
 
 The system combines news sentiment, return forecasts and constrained optimisation, together with the experiments that measure what each part contributes. Signals of this kind are usually evaluated in isolation; this project evaluates them inside one monthly rebalancing process, against simple baselines, on 52 stocks and two out-of-sample years. A web application exposes the signals, the optimiser and written explanations of each plan.
